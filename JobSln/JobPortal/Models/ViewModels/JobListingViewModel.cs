@@ -1,0 +1,8 @@
+﻿namespace JobPortal.Models.ViewModels
+{
+    public class JobListingViewModel
+    {
+        public IEnumerable<Job> Jobs { get; set; }
+        public PagingInfo PagingInfo { get; set; }
+    }
+}

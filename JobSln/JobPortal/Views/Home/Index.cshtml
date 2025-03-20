@@ -1,11 +1,48 @@
-﻿@model IQueryable<Job>
+﻿@model JobPortal.Models.ViewModels.JobListingViewModel
 
-@foreach(var job in Model ?? Enumerable.Empty<Job>())
+@foreach (var job in Model.Jobs)
 {
     <div>
         <h3>@job.Title</h3>
         <h5>@job.Company - @job.Location - @job.PostedDate</h5>
-        @job.Description
+        <p>@job.Description</p>
         <h4>$@job.Salary.ToString()</h4>
     </div>
 }
+
+<div>
+    @if (Model.PagingInfo.TotalPages > 1)
+    {
+        int currentPage = Model.PagingInfo.CurrentPage;
+        int totalPages = Model.PagingInfo.TotalPages;
+
+        @if (Model.PagingInfo.HasPreviousPage)
+        {
+            <a asp-action="Index" asp-route-pageNumber="@(currentPage - 1)">&lt;</a>
+        }
+        else
+        {
+            <span>&nbsp;</span>
+        }
+
+        for (int i = 1; i <= totalPages; i++)
+        {
+            if (i == currentPage)
+            {
+                <strong>@i</strong>
+            }
+            else
+            {
+                <a asp-action="Index" asp-route-pageNumber="@i">@i</a>
+            }
+        }
+        @if (Model.PagingInfo.HasNextPage)
+        {
+            <a asp-action="Index" asp-route-pageNumber="@(currentPage + 1)">&gt;</a>
+        }
+        else
+        {
+            <span>&nbsp;</span>
+        }
+    }
+</div>
