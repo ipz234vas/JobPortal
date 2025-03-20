@@ -1,1 +1,11 @@
-﻿<h4>Welcome to JobPortal</h4>
+﻿@model IQueryable<Job>
+
+@foreach(var job in Model ?? Enumerable.Empty<Job>())
+{
+    <div>
+        <h3>@job.Title</h3>
+        <h5>@job.Company - @job.Location - @job.PostedDate</h5>
+        @job.Description
+        <h4>$@job.Salary.ToString()</h4>
+    </div>
+}
