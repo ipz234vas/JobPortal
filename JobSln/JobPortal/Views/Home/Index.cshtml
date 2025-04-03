@@ -9,7 +9,7 @@
                 @if (Model.PagingInfo.HasPreviousPage)
                 {
                     <li class="page-item">
-                        <a class="page-link" asp-action="Index" asp-route-pageNumber="@(Model.PagingInfo.CurrentPage - 1)" aria-label="Previous">
+                        <a class="page-link" asp-action="Index" asp-route-pageNumber="@(Model.PagingInfo.CurrentPage - 1)" aria-label="Previous" asp-route-category="@Model.CurrentCategory">
                             <span aria-hidden="true">&laquo;</span>
                         </a>
                     </li>
@@ -34,7 +34,7 @@
                     else
                     {
                         <li class="page-item">
-                            <a class="page-link" asp-action="Index" asp-route-pageNumber="@i">@i</a>
+                            <a class="page-link" asp-action="Index" asp-route-pageNumber="@i" asp-route-category="@Model.CurrentCategory">@i</a>
                         </li>
                     }
                 }
@@ -42,7 +42,7 @@
                 @if (Model.PagingInfo.HasNextPage)
                 {
                     <li class="page-item">
-                        <a class="page-link" asp-action="Index" asp-route-pageNumber="@(Model.PagingInfo.CurrentPage + 1)" aria-label="Next">
+                        <a class="page-link" asp-action="Index" asp-route-pageNumber="@(Model.PagingInfo.CurrentPage + 1)" asp-route-category="@Model.CurrentCategory" aria-label="Next">
                             <span aria-hidden="true">&raquo;</span>
                         </a>
                     </li>

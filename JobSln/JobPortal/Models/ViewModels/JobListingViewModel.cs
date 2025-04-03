@@ -4,5 +4,6 @@
     {
         public IEnumerable<Job> Jobs { get; set; }
         public PagingInfo PagingInfo { get; set; }
+        public string? CurrentCategory { get; set; }
     }
 }
