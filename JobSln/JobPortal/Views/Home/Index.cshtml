@@ -4,59 +4,7 @@
 
     @if (Model.PagingInfo.TotalPages > 1)
     {
-        <nav aria-label="Page navigation" class="sticky-top bg-white py-2" style="z-index: 1030;">
-            <ul class="pagination justify-content-center mb-0">
-                @if (Model.PagingInfo.HasPreviousPage)
-                {
-                    <li class="page-item">
-                        <a class="page-link" asp-action="Index" asp-route-pageNumber="@(Model.PagingInfo.CurrentPage - 1)" aria-label="Previous" asp-route-category="@Model.CurrentCategory">
-                            <span aria-hidden="true">&laquo;</span>
-                        </a>
-                    </li>
-                }
-                else
-                {
-                    <li class="page-item disabled">
-                        <span class="page-link" aria-label="Previous">
-                            <span aria-hidden="true">&laquo;</span>
-                        </span>
-                    </li>
-                }
-
-                @for (int i = 1; i <= Model.PagingInfo.TotalPages; i++)
-                {
-                    if (i == Model.PagingInfo.CurrentPage)
-                    {
-                        <li class="page-item active" aria-current="page">
-                            <span class="page-link">@i</span>
-                        </li>
-                    }
-                    else
-                    {
-                        <li class="page-item">
-                            <a class="page-link" asp-action="Index" asp-route-pageNumber="@i" asp-route-category="@Model.CurrentCategory">@i</a>
-                        </li>
-                    }
-                }
-
-                @if (Model.PagingInfo.HasNextPage)
-                {
-                    <li class="page-item">
-                        <a class="page-link" asp-action="Index" asp-route-pageNumber="@(Model.PagingInfo.CurrentPage + 1)" asp-route-category="@Model.CurrentCategory" aria-label="Next">
-                            <span aria-hidden="true">&raquo;</span>
-                        </a>
-                    </li>
-                }
-                else
-                {
-                    <li class="page-item disabled">
-                        <span class="page-link" aria-label="Next">
-                            <span aria-hidden="true">&raquo;</span>
-                        </span>
-                    </li>
-                }
-            </ul>
-        </nav>
+        @await Html.PartialAsync("_Paging", Model)
     }
 
     @foreach (var job in Model.Jobs)
