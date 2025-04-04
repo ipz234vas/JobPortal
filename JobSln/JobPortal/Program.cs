@@ -11,12 +11,17 @@ builder.Services.AddDbContext<PortalDbContext>(opts =>
 });
 
 builder.Services.AddScoped<IPortalRepository, EFPortalRepository>();
+builder.Services.AddRazorPages();
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession();
 
 var app = builder.Build();
 
 app.UseStaticFiles();
+app.UseSession();
 
 app.MapDefaultControllerRoute();
+app.MapRazorPages();
 
 SeedData.EnsurePopulated(app);
 

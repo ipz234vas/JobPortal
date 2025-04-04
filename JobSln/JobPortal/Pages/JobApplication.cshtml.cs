@@ -1,0 +1,104 @@
+using JobPortal.Models;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+using System.Text.Json;
+
+namespace JobPortal.Pages
+{
+    public class JobApplicationModel : PageModel
+    {
+        private const string SessionKey = "JobApplications";
+        private const string RedirectUrlKey = "RedirectUrl";
+        private readonly IPortalRepository _portalRepository;
+
+        [BindProperty]
+        public JobApplication JobApplication { get; set; } = new JobApplication();
+
+        public JobApplicationModel(IPortalRepository portalRepository)
+        {
+            _portalRepository = portalRepository;
+        }
+
+        public IActionResult OnGet(int jobId, string? redirectUrl = null)
+        {
+            var job = _portalRepository.Jobs.FirstOrDefault(j => j.JobID == jobId);
+            if (job == null)
+                return Redirect(redirectUrl ?? "~/");
+
+            JobApplication.Job = job;
+
+            var savedApplications = LoadFromSession();
+            var existingApplication = savedApplications.FirstOrDefault(app => app.JobId == jobId);
+
+            if (existingApplication != null)
+                JobApplication = existingApplication;
+            else
+                JobApplication.JobId = jobId;
+
+            if (!string.IsNullOrEmpty(redirectUrl))
+            {
+                TempData[RedirectUrlKey] = redirectUrl;
+            }
+
+            return Page();
+        }
+
+        public IActionResult OnPost()
+        {
+            var savedApplications = LoadFromSession();
+
+            if (!ModelState.IsValid)
+            {
+                JobApplication.Job = _portalRepository.Jobs.FirstOrDefault(j => j.JobID == JobApplication.JobId);
+                SaveOrUpdateApplication(savedApplications, JobApplication);
+                SaveToSession(savedApplications);
+                return Page();
+            }
+
+            // Save to DB...
+
+            savedApplications.RemoveAll(app => app.JobId == JobApplication.JobId);
+            SaveToSession(savedApplications);
+
+            if (TempData.TryGetValue(RedirectUrlKey, out var redirectUrlObj) && redirectUrlObj is string redirectUrl)
+            {
+                return Redirect(redirectUrl);
+            }
+
+            return Redirect("~/");
+        }
+
+        public IActionResult OnPostAutoSave()
+        {
+            var savedApplications = LoadFromSession();
+            SaveOrUpdateApplication(savedApplications, JobApplication);
+            SaveToSession(savedApplications);
+
+            return new JsonResult(new { status = "success", savedAt = DateTime.UtcNow });
+        }
+
+        private List<JobApplication> LoadFromSession()
+        {
+            var json = HttpContext.Session.GetString(SessionKey);
+            return string.IsNullOrEmpty(json)
+                ? new List<JobApplication>()
+                : JsonSerializer.Deserialize<List<JobApplication>>(json);
+        }
+
+        private void SaveToSession(List<JobApplication> applications)
+        {
+            var json = JsonSerializer.Serialize(applications);
+            HttpContext.Session.SetString(SessionKey, json);
+        }
+
+        private void SaveOrUpdateApplication(List<JobApplication> applications, JobApplication updatedApp)
+        {
+            var existing = applications.FirstOrDefault(a => a.JobId == updatedApp.JobId);
+            if (existing != null)
+            {
+                applications.Remove(existing);
+            }
+            applications.Add(updatedApp);
+        }
+    }
+}

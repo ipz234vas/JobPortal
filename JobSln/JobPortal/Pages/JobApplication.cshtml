@@ -1,0 +1,99 @@
+﻿@page
+@using JobPortal.Pages
+@model JobApplicationModel
+@{
+    ViewData["Title"] = "Job Application";
+}
+<div class="mt-5 mb-5">
+    <h1 class="text-center mb-4">Apply for the @Model.JobApplication.Job?.Title</h1>
+    <form method="post" class="needs-validation">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+        <input type="hidden" asp-for="JobApplication.JobId" />
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="JobApplication.FullName" class="form-label">Full Name <span class="text-danger">*</span></label>
+                <input asp-for="JobApplication.FullName" class="form-control" required />
+                <span asp-validation-for="JobApplication.FullName" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="JobApplication.PhoneNumber" class="form-label">Phone Number <span class="text-danger">*</span></label>
+                <input asp-for="JobApplication.PhoneNumber" class="form-control" required />
+                <span asp-validation-for="JobApplication.PhoneNumber" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="JobApplication.Email" class="form-label">Email Address <span class="text-danger">*</span></label>
+                <input asp-for="JobApplication.Email" type="email" class="form-control" required />
+                <span asp-validation-for="JobApplication.Email" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="JobApplication.LinkedInUrl" class="form-label">LinkedIn Profile</label>
+                <input asp-for="JobApplication.LinkedInUrl" class="form-control" />
+                <span asp-validation-for="JobApplication.LinkedInUrl" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-12">
+                <label asp-for="JobApplication.ResumeUrl" class="form-label">Resume Link</label>
+                <input asp-for="JobApplication.ResumeUrl" class="form-control" />
+                <span asp-validation-for="JobApplication.ResumeUrl" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-12">
+                <label asp-for="JobApplication.CoverLetter" class="form-label">Cover Letter</label>
+                <textarea asp-for="JobApplication.CoverLetter" class="form-control" rows="4"></textarea>
+                <span asp-validation-for="JobApplication.CoverLetter" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-12">
+                <label asp-for="JobApplication.Experience" class="form-label">Work Experience</label>
+                <textarea asp-for="JobApplication.Experience" class="form-control" rows="4"></textarea>
+                <span asp-validation-for="JobApplication.Experience" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-12">
+                <label asp-for="JobApplication.Skills" class="form-label">Key Skills</label>
+                <textarea asp-for="JobApplication.Skills" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="JobApplication.Skills" class="text-danger small"></span>
+            </div>
+
+            <div class="col-12 text-center mt-4">
+                <button type="submit" class="btn btn-primary px-5">Submit Application</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        let autoSaveTimeout;
+        document.querySelectorAll('form input, form textarea').forEach(element => {
+            element.addEventListener('input', () => {
+                clearTimeout(autoSaveTimeout);
+                autoSaveTimeout = setTimeout(() => {
+                    let formData = new FormData(document.querySelector('form'));
+                    let params = new URLSearchParams();
+                    for (let pair of formData.entries()) {
+                        params.append(pair[0], pair[1]);
+                    }
+                    fetch('?handler=AutoSave', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded'
+                        },
+                        body: params.toString()
+                    })
+                        .then(response => response.json())
+                        .then(data => {
+                            console.log('Auto-saved', data);
+                        })
+                        .catch(error => {
+                            console.error('Auto-save error:', error);
+                        });
+                }, 1000);
+            });
+        });
+    </script>
+}
