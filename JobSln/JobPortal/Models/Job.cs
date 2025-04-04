@@ -13,5 +13,8 @@ namespace JobPortal.Models
 
 		[Column(TypeName = "decimal(18, 2)")]
 		public decimal? Salary { get; set; }
-	}
+        public string EmploymentType { get; set; } 
+        public string ExperienceLevel { get; set; } 
+        public string Category { get; set; } 
+    }
 }

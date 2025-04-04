@@ -1,0 +1,24 @@
+﻿@model Job
+
+<div class="card mb-4 shadow-sm">
+    <div class="card-body">
+        <h5 class="card-title">@Model.Title</h5>
+        <h6 class="card-subtitle mb-2 text-muted">@Model.Company - @Model.Location</h6>
+
+        <span class="badge bg-primary">@Model.Category</span>
+        <span class="badge bg-secondary">@Model.EmploymentType</span>
+        <span class="badge bg-info">@Model.ExperienceLevel</span>
+
+        <p class="card-text mt-2">@Model.Description</p>
+    </div>
+    <div class="card-footer d-flex justify-content-between flex-wrap align-items-center">
+        <div class="d-flex flex-column">
+            <span class="fw-bold text-dark mt-1">$@Model.Salary</span>
+            <small class="text-muted">Posted: @Model.PostedDate.ToShortDateString()</small>
+        </div>
+        <a class="btn btn-sm btn-primary mt-2 mt-md-0" asp-page="/JobApplication" asp-route-jobId="@Model.JobID"
+           asp-route-redirectUrl="@(Context.Request.Path + Context.Request.QueryString)">
+            Apply Now
+        </a>
+    </div>
+</div>

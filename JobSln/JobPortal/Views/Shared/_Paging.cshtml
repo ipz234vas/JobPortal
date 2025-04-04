@@ -1,0 +1,27 @@
+﻿@using JobPortal.Models.ViewModels
+@model JobListingViewModel
+
+<nav aria-label="Page navigation" class="sticky-top bg-white py-2" style="z-index: 1030;">
+    <ul class="pagination justify-content-center mb-0">
+        <li class="page-item @(Model.PagingInfo.HasPreviousPage ? "" : "disabled")">
+            <a class="page-link" asp-action="Index" asp-route-pageNumber="@(Model.PagingInfo.CurrentPage - 1)"
+               asp-route-category="@Model.CurrentCategory" aria-label="Previous">
+                <span aria-hidden="true">&laquo;</span>
+            </a>
+        </li>
+
+        @for (int i = 1; i <= Model.PagingInfo.TotalPages; i++)
+        {
+            <li class="page-item @(i == Model.PagingInfo.CurrentPage ? "active" : "")">
+                <a class="page-link" asp-action="Index" asp-route-pageNumber="@i" asp-route-category="@Model.CurrentCategory">@i</a>
+            </li>
+        }
+
+        <li class="page-item @(Model.PagingInfo.HasNextPage ? "" : "disabled")">
+            <a class="page-link" asp-action="Index" asp-route-pageNumber="@(Model.PagingInfo.CurrentPage + 1)"
+               asp-route-category="@Model.CurrentCategory" aria-label="Next">
+                <span aria-hidden="true">&raquo;</span>
+            </a>
+        </li>
+    </ul>
+</nav>
