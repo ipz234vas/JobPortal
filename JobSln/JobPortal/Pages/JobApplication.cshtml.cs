@@ -1,4 +1,5 @@
 using JobPortal.Models;
+using JobPortal.Models.Repositories;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using System.Text.Json;
@@ -9,19 +10,19 @@ namespace JobPortal.Pages
     {
         private const string SessionKey = "JobApplications";
         private const string RedirectUrlKey = "RedirectUrl";
-        private readonly IPortalRepository _portalRepository;
+        private readonly IRepository<Job> _jobRepository;
 
         [BindProperty]
         public JobApplication JobApplication { get; set; } = new JobApplication();
 
-        public JobApplicationModel(IPortalRepository portalRepository)
+        public JobApplicationModel(IRepository<Job> portalRepository)
         {
-            _portalRepository = portalRepository;
+            _jobRepository = portalRepository;
         }
 
         public IActionResult OnGet(int jobId, string? redirectUrl = null)
         {
-            var job = _portalRepository.Jobs.FirstOrDefault(j => j.JobID == jobId);
+            var job = _jobRepository.Query().FirstOrDefault(j => j.JobID == jobId);
             if (job == null)
                 return Redirect(redirectUrl ?? "~/");
 
@@ -49,7 +50,7 @@ namespace JobPortal.Pages
 
             if (!ModelState.IsValid)
             {
-                JobApplication.Job = _portalRepository.Jobs.FirstOrDefault(j => j.JobID == JobApplication.JobID);
+                JobApplication.Job = _jobRepository.Query().FirstOrDefault(j => j.JobID == JobApplication.JobID);
                 SaveOrUpdateApplication(savedApplications, JobApplication);
                 SaveToSession(savedApplications);
                 return Page();

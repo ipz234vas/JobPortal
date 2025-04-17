@@ -1,4 +1,5 @@
 using JobPortal.Models;
+using JobPortal.Models.Repositories;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -10,7 +11,8 @@ builder.Services.AddDbContext<PortalDbContext>(opts =>
 	opts.UseSqlServer(builder.Configuration["ConnectionStrings:JobPortalConnection"]);
 });
 
-builder.Services.AddScoped<IPortalRepository, EFPortalRepository>();
+builder.Services.AddScoped<IRepository<Job>, EFRepository<Job>>();
+builder.Services.AddScoped<IRepository<JobApplication>, EFRepository<JobApplication>>();
 builder.Services.AddRazorPages();
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession();

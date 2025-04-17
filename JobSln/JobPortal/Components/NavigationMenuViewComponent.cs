@@ -1,22 +1,23 @@
 ﻿using JobPortal.Models;
+using JobPortal.Models.Repositories;
 using Microsoft.AspNetCore.Mvc;
 
 namespace JobPortal.Components
 {
     public class NavigationMenuViewComponent : ViewComponent
     {
-        private IPortalRepository _portalRepository;
+        private IRepository<Job> _jobRepository;
 
-        public NavigationMenuViewComponent(IPortalRepository portalRepository)
+        public NavigationMenuViewComponent(IRepository<Job> jobRepository)
         {
-            _portalRepository = portalRepository;
+            _jobRepository = jobRepository;
         }
 
         public IViewComponentResult Invoke()
         {
             ViewBag.SelectedCategory = HttpContext.Request.Query["category"].ToString();
 
-            return View(_portalRepository.Jobs
+            return View(_jobRepository.Query()
             .Select(x => x.Category)
             .Distinct()
             .OrderBy(x => x));
