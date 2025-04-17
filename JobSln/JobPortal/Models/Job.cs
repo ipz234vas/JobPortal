@@ -15,6 +15,7 @@ namespace JobPortal.Models
 		public decimal? Salary { get; set; }
         public string EmploymentType { get; set; } 
         public string ExperienceLevel { get; set; } 
-        public string Category { get; set; } 
+        public string Category { get; set; }
+        public ICollection<JobApplication> JobApplications { get; set; }
     }
 }

@@ -5,7 +5,7 @@ namespace JobPortal.Models
     public class JobApplication
     {
         public long? JobApplicationID { get; set; }
-        public int JobId { get; set; }
+        public long JobID { get; set; }
         public string FullName { get; set; }
         public string PhoneNumber { get; set; }
         public string Email { get; set; }

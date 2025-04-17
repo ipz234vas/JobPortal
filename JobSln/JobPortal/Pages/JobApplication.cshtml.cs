@@ -28,12 +28,12 @@ namespace JobPortal.Pages
             JobApplication.Job = job;
 
             var savedApplications = LoadFromSession();
-            var existingApplication = savedApplications.FirstOrDefault(app => app.JobId == jobId);
+            var existingApplication = savedApplications.FirstOrDefault(app => app.JobID == jobId);
 
             if (existingApplication != null)
                 JobApplication = existingApplication;
             else
-                JobApplication.JobId = jobId;
+                JobApplication.JobID = jobId;
 
             if (!string.IsNullOrEmpty(redirectUrl))
             {
@@ -49,7 +49,7 @@ namespace JobPortal.Pages
 
             if (!ModelState.IsValid)
             {
-                JobApplication.Job = _portalRepository.Jobs.FirstOrDefault(j => j.JobID == JobApplication.JobId);
+                JobApplication.Job = _portalRepository.Jobs.FirstOrDefault(j => j.JobID == JobApplication.JobID);
                 SaveOrUpdateApplication(savedApplications, JobApplication);
                 SaveToSession(savedApplications);
                 return Page();
@@ -57,7 +57,7 @@ namespace JobPortal.Pages
 
             // Save to DB...
 
-            savedApplications.RemoveAll(app => app.JobId == JobApplication.JobId);
+            savedApplications.RemoveAll(app => app.JobID == JobApplication.JobID);
             SaveToSession(savedApplications);
 
             if (TempData.TryGetValue(RedirectUrlKey, out var redirectUrlObj) && redirectUrlObj is string redirectUrl)
@@ -93,7 +93,7 @@ namespace JobPortal.Pages
 
         private void SaveOrUpdateApplication(List<JobApplication> applications, JobApplication updatedApp)
         {
-            var existing = applications.FirstOrDefault(a => a.JobId == updatedApp.JobId);
+            var existing = applications.FirstOrDefault(a => a.JobID == updatedApp.JobID);
             if (existing != null)
             {
                 applications.Remove(existing);

@@ -68,6 +68,67 @@ namespace JobPortal.Migrations
 
                     b.ToTable("Jobs");
                 });
+
+            modelBuilder.Entity("JobPortal.Models.JobApplication", b =>
+                {
+                    b.Property<long>("JobApplicationID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("JobApplicationID"));
+
+                    b.Property<string>("CoverLetter")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Experience")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long>("JobID")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("LinkedInUrl")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PhoneNumber")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ResumeUrl")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Skills")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("JobApplicationID");
+
+                    b.HasIndex("JobID");
+
+                    b.ToTable("JobApplications");
+                });
+
+            modelBuilder.Entity("JobPortal.Models.JobApplication", b =>
+                {
+                    b.HasOne("JobPortal.Models.Job", "Job")
+                        .WithMany("JobApplications")
+                        .HasForeignKey("JobID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Job");
+                });
+
+            modelBuilder.Entity("JobPortal.Models.Job", b =>
+                {
+                    b.Navigation("JobApplications");
+                });
 #pragma warning restore 612, 618
         }
     }
