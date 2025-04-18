@@ -1,6 +1,7 @@
 ﻿using JobPortal.Models;
 using JobPortal.Models.Repositories;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace JobPortal.Controllers
 {
@@ -21,12 +22,18 @@ namespace JobPortal.Controllers
 
         public IActionResult Details(long id)
         {
-            var job = _jobRepository.GetById(id);
+            var job = _jobRepository
+                .Query()
+                .Where(j => j.JobID == id)
+                .Include(j => j.JobApplications)
+                .FirstOrDefault();
+
             if (job == null)
                 return NotFound();
 
             return View(job);
         }
+
 
         public IActionResult Create()
         {
@@ -43,6 +50,7 @@ namespace JobPortal.Controllers
             job.PostedDate = DateTime.Now;
             _jobRepository.Add(job);
             _jobRepository.SaveChages();
+
             return RedirectToAction(nameof(Index));
         }
 
@@ -67,21 +75,13 @@ namespace JobPortal.Controllers
 
             _jobRepository.Update(job);
             _jobRepository.SaveChages();
+
             return RedirectToAction(nameof(Index));
         }
 
-        public IActionResult Delete(long id)
-        {
-            var job = _jobRepository.GetById(id);
-            if (job == null)
-                return NotFound();
-
-            return View(job);
-        }
-
-        [HttpPost, ActionName("Delete")]
+        [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult DeleteConfirmed(long id)
+        public IActionResult Delete(long id)
         {
             var job = _jobRepository.GetById(id);
             if (job == null)
@@ -89,6 +89,7 @@ namespace JobPortal.Controllers
 
             _jobRepository.Delete(job);
             _jobRepository.SaveChages();
+
             return RedirectToAction(nameof(Index));
         }
     }

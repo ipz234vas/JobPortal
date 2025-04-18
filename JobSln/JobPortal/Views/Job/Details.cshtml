@@ -35,3 +35,66 @@
         </div>
     </div>
 </div>
+
+<a class="btn btn-outline-primary" asp-page="/JobApplication" asp-route-jobId="@Model.JobID"
+   asp-route-redirectUrl="@(Context.Request.Path + Context.Request.QueryString)">
+    + Post New Application
+</a>
+@if (Model.JobApplications != null && Model.JobApplications.Any())
+{
+    <h4 class="m-2">Applications</h4>
+    <table class="table table-bordered align-middle mt-3">
+        <thead class="table-light">
+            <tr>
+                <th class="text-center">Name</th>
+                <th class="text-center">Email</th>
+                <th class="text-center">Phone</th>
+                <th class="text-center">LinkedIn</th>
+                <th class="text-center">Resume</th>
+                <th class="text-center">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var app in Model.JobApplications)
+            {
+                <tr>
+                    <td>@app.FullName</td>
+                    <td>@app.Email</td>
+                    <td>@app.PhoneNumber</td>
+                    <td>
+                        @if (!string.IsNullOrWhiteSpace(app.LinkedInUrl))
+                        {
+                            <a href="@app.LinkedInUrl" target="_blank">View</a>
+                        }
+                        else
+                        {
+                            <span>N/A</span>
+                        }
+                    </td>
+                    <td>
+                        @if (!string.IsNullOrWhiteSpace(app.ResumeUrl))
+                        {
+                            <a href="@app.ResumeUrl" target="_blank">Resume</a>
+                        }
+                        else
+                        {
+                            <span>N/A</span>
+                        }
+                    </td>
+                    <td class="d-flex justify-content-center">
+                        <a class="btn btn-sm btn-outline-dark"
+                           asp-controller="Application"
+                           asp-action="Details"
+                           asp-route-id="@app.JobApplicationID">
+                            Details
+                        </a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <p class="text-muted mt-4">No applications submitted yet.</p>
+}

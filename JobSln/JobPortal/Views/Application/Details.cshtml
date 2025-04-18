@@ -1,0 +1,78 @@
+﻿@model JobPortal.Models.JobApplication
+
+@{
+    ViewData["Title"] = "Application Details";
+}
+
+<h2 class="mb-4">Application from @Model.FullName</h2>
+
+<div class="card mb-4 shadow-sm">
+    <div class="card-body">
+        <h5 class="card-title">@Model.FullName</h5>
+        <h6 class="card-subtitle mb-2 text-muted">@Model.Email | @Model.PhoneNumber</h6>
+
+        @if (!string.IsNullOrWhiteSpace(Model.LinkedInUrl))
+        {
+            <p class="mb-1">
+                <strong>LinkedIn:</strong>
+                <a href="@Model.LinkedInUrl" target="_blank">Go To LinkedIn</a>
+            </p>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(Model.ResumeUrl))
+        {
+            <p class="mb-1">
+                <strong>Resume:</strong>
+                <a href="@Model.ResumeUrl" target="_blank">View Resume</a>
+            </p>
+        }
+
+        @if (Model.Job != null)
+        {
+            <p class="mb-1">
+                <strong>Applied for:</strong>
+                <a asp-controller="Job" asp-action="Details" asp-route-id="@Model.Job.JobID">
+                    @Model.Job.Title
+                </a>
+            </p>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(Model.CoverLetter))
+        {
+            <div class="mt-3">
+                <strong>Cover Letter:</strong>
+                <p class="mt-1">@Html.Raw(Model.CoverLetter.Replace("\n", "<br />"))</p>
+            </div>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(Model.Experience))
+        {
+            <div class="mt-3">
+                <strong>Experience:</strong>
+                <p class="mt-1">@Html.Raw(Model.Experience.Replace("\n", "<br />"))</p>
+            </div>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(Model.Skills))
+        {
+            <div class="mt-3">
+                <strong>Skills:</strong>
+                <p class="mt-1">@Html.Raw(Model.Skills.Replace("\n", "<br />"))</p>
+            </div>
+        }
+    </div>
+
+    <div class="card-footer d-flex justify-content-end flex-wrap align-items-center">
+        <div class="d-flex gap-2 mt-2 mt-md-0">
+            <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Back</a>
+            <a asp-action="Edit" asp-route-id="@Model.JobApplicationID" class="btn btn-sm btn-outline-warning">Edit</a>
+            <partial name="_DeleteButton" model="@(new DeleteButtonModel {
+                Id = Model.JobApplicationID,
+                Action = "Delete",
+                Controller = "Application",
+                ButtonText = "Delete",
+                ShowText = true
+            })" />
+        </div>
+    </div>
+</div>

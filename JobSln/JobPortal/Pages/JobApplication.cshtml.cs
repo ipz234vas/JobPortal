@@ -28,8 +28,6 @@ namespace JobPortal.Pages
             if (job == null)
                 return Redirect(redirectUrl ?? "~/");
 
-            JobApplication.Job = job;
-
             var savedApplications = LoadFromSession();
             var existingApplication = savedApplications.FirstOrDefault(app => app.JobID == jobId);
 
@@ -37,6 +35,8 @@ namespace JobPortal.Pages
                 JobApplication = existingApplication;
             else
                 JobApplication.JobID = jobId;
+
+            JobApplication.Job = job;
 
             if (!string.IsNullOrEmpty(redirectUrl))
             {
