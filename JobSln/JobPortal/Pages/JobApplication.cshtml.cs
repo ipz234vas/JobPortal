@@ -11,13 +11,15 @@ namespace JobPortal.Pages
         private const string SessionKey = "JobApplications";
         private const string RedirectUrlKey = "RedirectUrl";
         private readonly IRepository<Job> _jobRepository;
+        private readonly IRepository<JobApplication> _jobAppRepository;
 
         [BindProperty]
         public JobApplication JobApplication { get; set; } = new JobApplication();
 
-        public JobApplicationModel(IRepository<Job> portalRepository)
+        public JobApplicationModel(IRepository<Job> portalRepository, IRepository<JobApplication> jobAppRepository)
         {
             _jobRepository = portalRepository;
+            _jobAppRepository = jobAppRepository;
         }
 
         public IActionResult OnGet(int jobId, string? redirectUrl = null)
@@ -56,7 +58,8 @@ namespace JobPortal.Pages
                 return Page();
             }
 
-            // Save to DB...
+            _jobAppRepository.Add(JobApplication);
+            _jobAppRepository.SaveChages();
 
             savedApplications.RemoveAll(app => app.JobID == JobApplication.JobID);
             SaveToSession(savedApplications);

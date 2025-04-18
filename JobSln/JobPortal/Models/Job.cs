@@ -16,6 +16,6 @@ namespace JobPortal.Models
         public string EmploymentType { get; set; } 
         public string ExperienceLevel { get; set; } 
         public string Category { get; set; }
-        public ICollection<JobApplication> JobApplications { get; set; }
+        public ICollection<JobApplication>? JobApplications { get; set; }
     }
 }
