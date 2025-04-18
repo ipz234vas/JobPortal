@@ -36,11 +36,12 @@
                             <a class="btn btn-sm btn-outline-warning" asp-action="Edit" asp-route-id="@job.JobID">
                                 <i class="bi bi-pencil-square"></i>
                             </a>
-                            <form asp-action="Delete" asp-route-id="@job.JobID" method="post" onsubmit="return confirm('Are you sure you want to delete this job?');" class="d-inline">
-                                <button type="submit" class="btn btn-sm btn-outline-danger">
-                                    <i class="bi bi-trash"></i>
-                                </button>
-                            </form>
+                            <partial name="_DeleteButton" model="@(new DeleteButtonModel {
+                                Id = job.JobID,
+                                Action = "Delete",
+                                Controller = "Job",
+                                IconClass = "bi bi-trash"
+                            })" />
                         </div>
                     </td>
                 </tr>
@@ -70,7 +71,15 @@
             <div class="card-footer d-flex gap-2">
                 <a class="btn btn-sm btn-outline-dark w-100" asp-action="Details" asp-route-id="@job.JobID">Details</a>
                 <a class="btn btn-sm btn-outline-warning w-100" asp-action="Edit" asp-route-id="@job.JobID">Edit</a>
-                <a class="btn btn-sm btn-outline-danger w-100" asp-action="Delete" asp-route-id="@job.JobID">Delete</a>
+                <partial name="_DeleteButton" model="@(new DeleteButtonModel {
+                    Id = job.JobID,
+                    Action = "Delete",
+                    Controller = "Job",
+                    ButtonText = "Delete",
+                    FormClass="d-inline w-100",
+                    ButtonClass = "btn btn-sm btn-outline-danger w-100",
+                    ShowText = true
+                })" />
             </div>
         </div>
     }

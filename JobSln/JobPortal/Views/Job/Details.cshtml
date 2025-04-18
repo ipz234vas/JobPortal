@@ -25,7 +25,13 @@
         <div class="d-flex gap-2 mt-2 mt-md-0">
             <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Back</a>
             <a asp-action="Edit" asp-route-id="@Model.JobID" class="btn btn-sm btn-outline-warning">Edit</a>
-            <a asp-action="Delete" asp-route-id="@Model.JobID" class="btn btn-sm btn-outline-danger">Delete</a>
+            <partial name="_DeleteButton" model="@(new DeleteButtonModel {
+                    Id = Model.JobID,
+                    Action = "Delete",
+                    Controller = "Job",
+                    ButtonText = "Delete",
+                    ShowText = true
+                })" />
         </div>
     </div>
 </div>
