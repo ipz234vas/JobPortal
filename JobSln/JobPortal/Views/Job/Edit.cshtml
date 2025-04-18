@@ -8,25 +8,34 @@
 <h4 class="mb-4">Edit Job</h4>
 
 <form asp-action="Edit" method="post" class="needs-validation mb-5" novalidate>
-    <input asp-for="JobID" hidden value="@Model.JobID" />
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+    <input asp-for="JobID" hidden />
     <input asp-for="PostedDate" hidden value="@Model.PostedDate.ToString("yyyy-MM-dd")" type="date" />
+
     <div class="row g-3">
         <div class="col-md-6">
             <label asp-for="Title" class="form-label">Title</label>
             <input asp-for="Title" class="form-control" required />
+            <span asp-validation-for="Title" class="text-danger small"></span>
         </div>
+
         <div class="col-md-6">
             <label asp-for="Company" class="form-label">Company</label>
             <input asp-for="Company" class="form-control" required />
+            <span asp-validation-for="Company" class="text-danger small"></span>
         </div>
 
         <div class="col-md-6">
             <label asp-for="Location" class="form-label">Location</label>
             <input asp-for="Location" class="form-control" />
+            <span asp-validation-for="Location" class="text-danger small"></span>
         </div>
+
         <div class="col-md-6">
             <label asp-for="Salary" class="form-label">Salary ($)</label>
             <input asp-for="Salary" class="form-control" />
+            <span asp-validation-for="Salary" class="text-danger small"></span>
         </div>
 
         <div class="col-md-4">
@@ -39,6 +48,7 @@
                     </option>
                 }
             </select>
+            <span asp-validation-for="EmploymentType" class="text-danger small"></span>
         </div>
 
         <div class="col-md-4">
@@ -51,16 +61,19 @@
                     </option>
                 }
             </select>
+            <span asp-validation-for="ExperienceLevel" class="text-danger small"></span>
         </div>
 
         <div class="col-md-4">
             <label asp-for="Category" class="form-label">Category</label>
             <input asp-for="Category" class="form-control" />
+            <span asp-validation-for="Category" class="text-danger small"></span>
         </div>
 
         <div class="col-12">
             <label asp-for="Description" class="form-label">Description</label>
             <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+            <span asp-validation-for="Description" class="text-danger small"></span>
         </div>
     </div>
 
