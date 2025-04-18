@@ -1,0 +1,87 @@
+﻿@model IEnumerable<JobPortal.Models.JobApplication>
+
+@{
+    ViewData["Title"] = "Job Applications";
+}
+
+<h2 class="mb-4">Job Applications</h2>
+
+<!-- DESKTOP -->
+<div class="table-responsive d-none d-md-block">
+    <table class="table table-hover align-middle border rounded shadow-sm overflow-hidden">
+        <thead class="table-primary">
+            <tr>
+                <th class="fw-bold text-center">Full Name</th>
+                <th class="fw-bold text-center">Email</th>
+                <th class="fw-bold text-center">Phone</th>
+                <th class="fw-bold text-center">Job</th>
+                <th class="fw-bold text-center" style="width: 220px;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var app in Model)
+            {
+                <tr>
+                    <td class="fw-semibold">@app.FullName</td>
+                    <td>@app.Email</td>
+                    <td>@app.PhoneNumber</td>
+                    <td>
+                        <a asp-action="Details" asp-controller="Job" asp-route-id="@app.Job.JobID">
+                            @app.Job?.Title
+                        </a>
+                    </td>
+                    <td>
+                        <div class="d-flex justify-content-center gap-2">
+                            <a class="btn btn-sm btn-outline-dark" asp-action="Details" asp-route-id="@app.JobApplicationID">
+                                <i class="bi bi-info-circle"></i>
+                            </a>
+                            <a class="btn btn-sm btn-outline-warning" asp-action="Edit" asp-route-id="@app.JobApplicationID">
+                                <i class="bi bi-pencil-square"></i>
+                            </a>
+                            <partial name="_DeleteButton" model="@(new DeleteButtonModel {
+                                Id = app.JobApplicationID,
+                                Action = "Delete",
+                                Controller = "Application",
+                                IconClass = "bi bi-trash"
+                            })" />
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<!-- SMALL SCREENS -->
+<div class="d-block d-md-none">
+    @foreach (var app in Model)
+    {
+        <div class="card mb-3 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">@app.FullName</h5>
+                <h6 class="card-subtitle mb-2 text-muted">@app.Email</h6>
+
+                <p class="card-text mb-1"><strong>Phone:</strong> @app.PhoneNumber</p>
+                <p class="card-text">
+                    <strong>Job:</strong>
+                    <a asp-action="Details" asp-controller="Job" asp-route-id="@app.Job.JobID">
+                        @app.Job?.Title
+                    </a>
+                </p>
+            </div>
+            <div class="card-footer d-flex gap-2">
+                <a class="btn btn-sm btn-outline-dark w-100" asp-action="Details" asp-route-id="@app.JobApplicationID">Details</a>
+                <a class="btn btn-sm btn-outline-warning w-100" asp-action="Edit" asp-route-id="@app.JobApplicationID">Edit</a>
+                <partial name="_DeleteButton" model="@(new DeleteButtonModel {
+                    Id = app.JobApplicationID,
+                    Action = "Delete",
+                    Controller = "Application",
+                    ButtonText = "Delete",
+                    FormClass="d-inline w-100",
+                    ButtonClass = "btn btn-sm btn-outline-danger w-100",
+                    ShowText = true
+                })" />
+            </div>
+        </div>
+    }
+</div>

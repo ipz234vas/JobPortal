@@ -1,0 +1,21 @@
+﻿@model DeleteButtonModel
+
+<form asp-action="@Model.Action"
+      asp-controller="@Model.Controller"
+      asp-route-id="@Model.Id"
+      method="post"
+      onsubmit="return confirm('Are you sure you want to delete this item?');"
+      class="@Model.FormClass">
+
+    <button type="submit" class="@Model.ButtonClass">
+        @if (!string.IsNullOrEmpty(Model.IconClass))
+        {
+            <i class="@Model.IconClass"></i>
+        }
+
+        @if (Model.ShowText && !string.IsNullOrEmpty(Model.ButtonText))
+        {
+            <span>@Model.ButtonText</span>
+        }
+    </button>
+</form>

@@ -1,4 +1,5 @@
 using JobPortal.Models;
+using JobPortal.Models.Repositories;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using System.Text.Json;
@@ -9,31 +10,33 @@ namespace JobPortal.Pages
     {
         private const string SessionKey = "JobApplications";
         private const string RedirectUrlKey = "RedirectUrl";
-        private readonly IPortalRepository _portalRepository;
+        private readonly IRepository<Job> _jobRepository;
+        private readonly IRepository<JobApplication> _jobAppRepository;
 
         [BindProperty]
         public JobApplication JobApplication { get; set; } = new JobApplication();
 
-        public JobApplicationModel(IPortalRepository portalRepository)
+        public JobApplicationModel(IRepository<Job> portalRepository, IRepository<JobApplication> jobAppRepository)
         {
-            _portalRepository = portalRepository;
+            _jobRepository = portalRepository;
+            _jobAppRepository = jobAppRepository;
         }
 
         public IActionResult OnGet(int jobId, string? redirectUrl = null)
         {
-            var job = _portalRepository.Jobs.FirstOrDefault(j => j.JobID == jobId);
+            var job = _jobRepository.Query().FirstOrDefault(j => j.JobID == jobId);
             if (job == null)
                 return Redirect(redirectUrl ?? "~/");
 
-            JobApplication.Job = job;
-
             var savedApplications = LoadFromSession();
-            var existingApplication = savedApplications.FirstOrDefault(app => app.JobId == jobId);
+            var existingApplication = savedApplications.FirstOrDefault(app => app.JobID == jobId);
 
             if (existingApplication != null)
                 JobApplication = existingApplication;
             else
-                JobApplication.JobId = jobId;
+                JobApplication.JobID = jobId;
+
+            JobApplication.Job = job;
 
             if (!string.IsNullOrEmpty(redirectUrl))
             {
@@ -49,15 +52,16 @@ namespace JobPortal.Pages
 
             if (!ModelState.IsValid)
             {
-                JobApplication.Job = _portalRepository.Jobs.FirstOrDefault(j => j.JobID == JobApplication.JobId);
+                JobApplication.Job = _jobRepository.Query().FirstOrDefault(j => j.JobID == JobApplication.JobID);
                 SaveOrUpdateApplication(savedApplications, JobApplication);
                 SaveToSession(savedApplications);
                 return Page();
             }
 
-            // Save to DB...
+            _jobAppRepository.Add(JobApplication);
+            _jobAppRepository.SaveChages();
 
-            savedApplications.RemoveAll(app => app.JobId == JobApplication.JobId);
+            savedApplications.RemoveAll(app => app.JobID == JobApplication.JobID);
             SaveToSession(savedApplications);
 
             if (TempData.TryGetValue(RedirectUrlKey, out var redirectUrlObj) && redirectUrlObj is string redirectUrl)
@@ -93,7 +97,7 @@ namespace JobPortal.Pages
 
         private void SaveOrUpdateApplication(List<JobApplication> applications, JobApplication updatedApp)
         {
-            var existing = applications.FirstOrDefault(a => a.JobId == updatedApp.JobId);
+            var existing = applications.FirstOrDefault(a => a.JobID == updatedApp.JobID);
             if (existing != null)
             {
                 applications.Remove(existing);

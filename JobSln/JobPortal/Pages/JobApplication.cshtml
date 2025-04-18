@@ -8,24 +8,24 @@
     <h1 class="text-center mb-4">Apply for the @Model.JobApplication.Job?.Title</h1>
     <form method="post" class="needs-validation">
         <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
-        <input type="hidden" asp-for="JobApplication.JobId" />
+        <input type="hidden" asp-for="JobApplication.JobID" />
 
         <div class="row g-3">
             <div class="col-md-6">
                 <label asp-for="JobApplication.FullName" class="form-label">Full Name <span class="text-danger">*</span></label>
-                <input asp-for="JobApplication.FullName" class="form-control" required />
+                <input asp-for="JobApplication.FullName" class="form-control" />
                 <span asp-validation-for="JobApplication.FullName" class="text-danger small"></span>
             </div>
 
             <div class="col-md-6">
                 <label asp-for="JobApplication.PhoneNumber" class="form-label">Phone Number <span class="text-danger">*</span></label>
-                <input asp-for="JobApplication.PhoneNumber" class="form-control" required />
+                <input asp-for="JobApplication.PhoneNumber" class="form-control" />
                 <span asp-validation-for="JobApplication.PhoneNumber" class="text-danger small"></span>
             </div>
 
             <div class="col-md-6">
                 <label asp-for="JobApplication.Email" class="form-label">Email Address <span class="text-danger">*</span></label>
-                <input asp-for="JobApplication.Email" type="email" class="form-control" required />
+                <input asp-for="JobApplication.Email" type="email" class="form-control" />
                 <span asp-validation-for="JobApplication.Email" class="text-danger small"></span>
             </div>
 

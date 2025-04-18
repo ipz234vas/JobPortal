@@ -16,7 +16,7 @@
             <span class="fw-bold text-dark mt-1">$@Model.Salary</span>
             <small class="text-muted">Posted: @Model.PostedDate.ToShortDateString()</small>
         </div>
-        <a class="btn btn-sm btn-primary mt-2 mt-md-0" asp-page="/JobApplication" asp-route-jobId="@Model.JobID"
+        <a class="btn btn-sm btn-outline-primary mt-2 mt-md-0" asp-page="/JobApplication" asp-route-jobId="@Model.JobID"
            asp-route-redirectUrl="@(Context.Request.Path + Context.Request.QueryString)">
             Apply Now
         </a>
