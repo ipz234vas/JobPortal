@@ -14,9 +14,20 @@ builder.Services.AddDbContext<PortalDbContext>(opts =>
 
 builder.Services.AddDbContext<AppIdentityDbContext>(opt =>
     opt.UseSqlServer(builder.Configuration["ConnectionStrings:IdentityConnection"]));
-builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
-    .AddEntityFrameworkStores<AppIdentityDbContext>();
 
+builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
+    .AddEntityFrameworkStores<AppIdentityDbContext>()
+    .AddDefaultTokenProviders();
+
+builder.Services.Configure<IdentityOptions>(options =>
+{
+    options.Password.RequireDigit = true;
+    options.Password.RequireUppercase = true;
+    options.Password.RequiredLength = 8;
+    options.Password.RequireNonAlphanumeric = false;
+
+    options.User.RequireUniqueEmail = true;
+});
 
 builder.Services.AddScoped<IRepository<Job>, EFRepository<Job>>();
 builder.Services.AddScoped<IRepository<JobApplication>, EFRepository<JobApplication>>();
