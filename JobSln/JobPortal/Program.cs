@@ -1,5 +1,6 @@
 using JobPortal.Models;
 using JobPortal.Models.Repositories;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -8,8 +9,14 @@ builder.Services.AddControllersWithViews();
 
 builder.Services.AddDbContext<PortalDbContext>(opts =>
 {
-	opts.UseSqlServer(builder.Configuration["ConnectionStrings:JobPortalConnection"]);
+    opts.UseSqlServer(builder.Configuration["ConnectionStrings:JobPortalConnection"]);
 });
+
+builder.Services.AddDbContext<AppIdentityDbContext>(opt =>
+    opt.UseSqlServer(builder.Configuration["ConnectionStrings:IdentityConnection"]));
+builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
+    .AddEntityFrameworkStores<AppIdentityDbContext>();
+
 
 builder.Services.AddScoped<IRepository<Job>, EFRepository<Job>>();
 builder.Services.AddScoped<IRepository<JobApplication>, EFRepository<JobApplication>>();
@@ -21,6 +28,9 @@ var app = builder.Build();
 
 app.UseStaticFiles();
 app.UseSession();
+
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapDefaultControllerRoute();
 app.MapRazorPages();
