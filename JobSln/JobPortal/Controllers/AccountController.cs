@@ -88,6 +88,8 @@ namespace JobPortal.Controllers
             var user = await _userManager.GetUserAsync(User);
             return View(user);
         }
-    }
 
+        [HttpGet]
+        public IActionResult AccessDenied() => View();
+    }
 }

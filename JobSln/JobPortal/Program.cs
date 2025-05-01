@@ -1,5 +1,6 @@
 using JobPortal.Models;
 using JobPortal.Models.Repositories;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -34,6 +35,12 @@ builder.Services.AddScoped<IRepository<JobApplication>, EFRepository<JobApplicat
 builder.Services.AddRazorPages();
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession();
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.AccessDeniedPath = "/Account/AccessDenied"; 
+        options.LoginPath = "/Account/Login";
+    });
 
 var app = builder.Build();
 

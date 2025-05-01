@@ -1,0 +1,11 @@
+﻿@{
+    Layout = "_Layout";
+}
+
+<aside class="col-md-3">
+    @await Component.InvokeAsync("NavigationMenu")
+</aside>
+
+<div class="col-md-9">
+    @RenderBody()
+</div>
