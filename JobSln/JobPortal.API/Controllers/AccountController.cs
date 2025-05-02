@@ -1,6 +1,7 @@
 ﻿using JobPortal.API.Models.DTOs;
 using JobPortal.Data.Constants;
 using JobPortal.Data.Entities;
+using JobPortal.Data.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -17,13 +18,15 @@ namespace JobPortal.API.Controllers
     {
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly RoleManager<IdentityRole> _roleManager;
+        private readonly IEmailSender _emailSender;
         private readonly IConfiguration _configuration;
 
-        public AccountController(UserManager<ApplicationUser> userManager, RoleManager<IdentityRole> roleManager, IConfiguration configuration)
+        public AccountController(UserManager<ApplicationUser> userManager, RoleManager<IdentityRole> roleManager, IConfiguration configuration, IEmailSender emailSender)
         {
             _userManager = userManager;
             _roleManager = roleManager;
             _configuration = configuration;
+            _emailSender = emailSender;
         }
 
         [HttpPost("register")]
@@ -93,6 +96,37 @@ namespace JobPortal.API.Controllers
             return token;
         }
 
+        [HttpPost("forgot-password")]
+        public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordDto model)
+        {
+            var user = await _userManager.FindByEmailAsync(model.Email);
+            if (user == null)
+                return Ok(new { message = "If the email exists, a reset link has been sent." });
+
+            var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+
+            var message = $"To reset your password, use the following token:\n\nToken: {token}\n\n" +
+                          $"Email: {user.Email}";
+
+            _emailSender.SendEmail(user.Email, "Reset Password Token", message);
+
+            return Ok(new { message = "If the email exists, a reset link has been sent." });
+        }
+
+
+        [HttpPost("reset-password")]
+        public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordDto model)
+        {
+            var user = await _userManager.FindByEmailAsync(model.Email);
+            if (user == null)
+                return BadRequest(new { error = "Invalid request." });
+
+            var result = await _userManager.ResetPasswordAsync(user, model.Token, model.NewPassword);
+            if (!result.Succeeded)
+                return BadRequest(result.Errors);
+
+            return Ok(new { message = "Password has been reset successfully." });
+        }
 
         [HttpGet("profile")]
         [Authorize]
@@ -139,6 +173,5 @@ namespace JobPortal.API.Controllers
 
             return Ok(new { message = "Profile updated successfully." });
         }
-
     }
 }

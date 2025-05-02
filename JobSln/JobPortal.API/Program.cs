@@ -1,6 +1,7 @@
 using JobPortal.Data.Contexts;
 using JobPortal.Data.Entities;
 using JobPortal.Data.Repositories;
+using JobPortal.Data.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -52,6 +53,7 @@ builder.Services.AddAuthentication(options =>
 
 builder.Services.AddScoped<IRepository<Job>, EFRepository<Job>>();
 builder.Services.AddScoped<IRepository<JobApplication>, EFRepository<JobApplication>>();
+builder.Services.AddScoped<IEmailSender, EmailSender>();
 
 var app = builder.Build();
 

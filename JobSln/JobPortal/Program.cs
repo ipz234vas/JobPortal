@@ -2,6 +2,7 @@ using JobPortal.Data.Contexts;
 using JobPortal.Data.Entities;
 using JobPortal.Data.Repositories;
 using JobPortal.Data.Seeding;
+using JobPortal.Data.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -32,6 +33,7 @@ builder.Services.Configure<IdentityOptions>(options =>
     options.User.RequireUniqueEmail = true;
 });
 
+builder.Services.AddScoped<IEmailSender, EmailSender>();
 builder.Services.AddScoped<IRepository<Job>, EFRepository<Job>>();
 builder.Services.AddScoped<IRepository<JobApplication>, EFRepository<JobApplication>>();
 builder.Services.AddRazorPages();
