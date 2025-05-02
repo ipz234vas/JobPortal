@@ -1,10 +1,13 @@
-﻿using JobPortal.Data.Entities;
+﻿using JobPortal.Data.Constants;
+using JobPortal.Data.Entities;
 using JobPortal.Data.Repositories;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace JobPortal.API.Controllers
 {
     [ApiController]
+    [Authorize]
     [Route("api/[controller]")]
     public class JobController : ControllerBase
     {
@@ -31,6 +34,7 @@ namespace JobPortal.API.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = RoleNames.Admin + "," + RoleNames.Employer)]
         public IActionResult Create([FromBody] Job job)
         {
             if (!ModelState.IsValid)
@@ -44,6 +48,7 @@ namespace JobPortal.API.Controllers
         }
 
         [HttpPut("{id}")]
+        [Authorize(Roles = RoleNames.Admin)]
         public IActionResult Update(long id, [FromBody] Job job)
         {
             job.JobID = id;
@@ -57,6 +62,7 @@ namespace JobPortal.API.Controllers
             return NoContent();
         }
 
+        [Authorize(Roles = RoleNames.Admin)]
         [HttpDelete("{id}")]
         public IActionResult Delete(long id)
         {
