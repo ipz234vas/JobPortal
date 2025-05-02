@@ -1,8 +1,12 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using JobPortal.Data.Constants;
+using JobPortal.Data.Contexts;
+using JobPortal.Data.Entities;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using JobPortal.Models.Constants;
+using Microsoft.Extensions.DependencyInjection;
 
-namespace JobPortal.Models
+namespace JobPortal.Data.Seeding
 {
     public static class SeedData
     {

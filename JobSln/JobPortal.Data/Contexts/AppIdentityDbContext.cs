@@ -1,7 +1,8 @@
-﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+﻿using JobPortal.Data.Entities;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
-namespace JobPortal.Models
+namespace JobPortal.Data.Contexts
 {
     public class AppIdentityDbContext : IdentityDbContext<ApplicationUser>
     {

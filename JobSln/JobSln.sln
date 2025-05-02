@@ -5,6 +5,8 @@ VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "JobPortal", "JobPortal\JobPortal.csproj", "{051162C5-3196-4F25-A0A3-CEEAA241C670}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "JobPortal.Data", "JobPortal.Data\JobPortal.Data.csproj", "{00C0AE33-7C05-4574-9179-AA47A2722B28}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -15,8 +17,15 @@ Global
 		{051162C5-3196-4F25-A0A3-CEEAA241C670}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{051162C5-3196-4F25-A0A3-CEEAA241C670}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{051162C5-3196-4F25-A0A3-CEEAA241C670}.Release|Any CPU.Build.0 = Release|Any CPU
+		{00C0AE33-7C05-4574-9179-AA47A2722B28}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{00C0AE33-7C05-4574-9179-AA47A2722B28}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{00C0AE33-7C05-4574-9179-AA47A2722B28}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{00C0AE33-7C05-4574-9179-AA47A2722B28}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {8B5EDB43-E8CE-4D40-8671-89FD0F59DA77}
 	EndGlobalSection
 EndGlobal

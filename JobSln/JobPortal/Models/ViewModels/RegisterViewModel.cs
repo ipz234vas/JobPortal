@@ -1,4 +1,4 @@
-﻿using JobPortal.Models.Constants;
+﻿using JobPortal.Data.Constants;
 using System.ComponentModel.DataAnnotations;
 
 namespace JobPortal.Models.ViewModels

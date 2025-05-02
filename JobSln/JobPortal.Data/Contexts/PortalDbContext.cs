@@ -1,6 +1,7 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using JobPortal.Data.Entities;
+using Microsoft.EntityFrameworkCore;
 
-namespace JobPortal.Models
+namespace JobPortal.Data.Contexts
 {
     public class PortalDbContext : DbContext
     {

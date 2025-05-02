@@ -1,4 +1,4 @@
-﻿namespace JobPortal.Models.Repositories
+﻿namespace JobPortal.Data.Repositories
 {
     public interface IRepository<T>
     {

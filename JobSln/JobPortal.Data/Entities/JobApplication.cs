@@ -1,7 +1,7 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
 
-namespace JobPortal.Models
+namespace JobPortal.Data.Entities
 {
     public class JobApplication
     {

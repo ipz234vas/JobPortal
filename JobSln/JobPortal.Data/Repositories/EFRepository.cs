@@ -1,5 +1,6 @@
-﻿
-namespace JobPortal.Models.Repositories
+﻿using JobPortal.Data.Contexts;
+
+namespace JobPortal.Data.Repositories
 {
     public class EFRepository<T> : IRepository<T> where T : class
     {

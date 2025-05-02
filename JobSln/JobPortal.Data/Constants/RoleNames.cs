@@ -1,4 +1,4 @@
-﻿namespace JobPortal.Models.Constants
+﻿namespace JobPortal.Data.Constants
 {
     public static class RoleNames
     {

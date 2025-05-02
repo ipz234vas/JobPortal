@@ -1,4 +1,6 @@
-﻿namespace JobPortal.Models.ViewModels
+﻿using JobPortal.Data.Entities;
+
+namespace JobPortal.Models.ViewModels
 {
     public class JobListingViewModel
     {

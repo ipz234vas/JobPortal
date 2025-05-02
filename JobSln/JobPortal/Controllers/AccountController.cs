@@ -1,9 +1,9 @@
-﻿using JobPortal.Models.ViewModels;
-using JobPortal.Models;
+﻿using JobPortal.Data.Constants;
+using JobPortal.Data.Entities;
+using JobPortal.Models.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using JobPortal.Models.Constants;
 
 namespace JobPortal.Controllers
 {

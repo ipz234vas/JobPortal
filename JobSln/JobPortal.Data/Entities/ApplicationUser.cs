@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Identity;
 
-namespace JobPortal.Models
+namespace JobPortal.Data.Entities
 {
     public class ApplicationUser : IdentityUser
     {

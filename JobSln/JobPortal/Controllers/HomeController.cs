@@ -1,5 +1,5 @@
-﻿using JobPortal.Models;
-using JobPortal.Models.Repositories;
+﻿using JobPortal.Data.Entities;
+using JobPortal.Data.Repositories;
 using JobPortal.Models.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;

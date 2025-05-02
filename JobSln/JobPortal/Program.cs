@@ -1,5 +1,7 @@
-using JobPortal.Models;
-using JobPortal.Models.Repositories;
+using JobPortal.Data.Contexts;
+using JobPortal.Data.Entities;
+using JobPortal.Data.Repositories;
+using JobPortal.Data.Seeding;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
