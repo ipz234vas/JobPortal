@@ -7,6 +7,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "JobPortal", "JobPortal\JobP
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "JobPortal.Data", "JobPortal.Data\JobPortal.Data.csproj", "{00C0AE33-7C05-4574-9179-AA47A2722B28}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "JobPortal.API", "JobPortal.API\JobPortal.API.csproj", "{61E52D0D-B117-4A47-9F65-8CB8CF355E57}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -21,6 +23,10 @@ Global
 		{00C0AE33-7C05-4574-9179-AA47A2722B28}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{00C0AE33-7C05-4574-9179-AA47A2722B28}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{00C0AE33-7C05-4574-9179-AA47A2722B28}.Release|Any CPU.Build.0 = Release|Any CPU
+		{61E52D0D-B117-4A47-9F65-8CB8CF355E57}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{61E52D0D-B117-4A47-9F65-8CB8CF355E57}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{61E52D0D-B117-4A47-9F65-8CB8CF355E57}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{61E52D0D-B117-4A47-9F65-8CB8CF355E57}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
