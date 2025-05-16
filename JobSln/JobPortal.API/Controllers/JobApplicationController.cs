@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 namespace JobPortal.API.Controllers
 {
     [ApiController]
+    [AllowAnonymous]
     [Route("api/[controller]")]
     public class JobApplicationController : ControllerBase
     {

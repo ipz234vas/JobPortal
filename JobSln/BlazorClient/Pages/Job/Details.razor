@@ -1,0 +1,125 @@
+﻿@page "/jobs/details/{JobId:int}"
+@using BlazorClient.Services
+@using JobPortal.Data.Entities
+@inject IJobService JobService
+@inject IJobApplicationService JobApplicationService
+@inject NavigationManager NavigationManager
+
+<h2 class="mb-4">@job?.Title</h2>
+
+@if (isLoading)
+{
+    <p><em>Loading...</em></p>
+}
+else if (job == null)
+{
+    <div class="alert alert-danger">Job not found.</div>
+}
+else
+{
+    <div class="card mb-4 shadow-sm">
+        <div class="card-body">
+            <h5 class="card-title">@job.Title</h5>
+            <h6 class="card-subtitle mb-2 text-muted">@job.Company - @job.Location</h6>
+
+            <span class="badge bg-primary">@job.Category</span>
+            <span class="badge bg-secondary">@job.EmploymentType</span>
+            <span class="badge bg-info">@job.ExperienceLevel</span>
+
+            <p class="card-text mt-2">@job.Description</p>
+        </div>
+        <div class="card-footer d-flex justify-content-between flex-wrap align-items-center">
+            <div class="d-flex flex-column">
+                <span class="fw-bold text-dark mt-1">$@job.Salary</span>
+                <small class="text-muted">Posted: @job.PostedDate.ToShortDateString()</small>
+            </div>
+            <div class="d-flex gap-2 mt-2 mt-md-0">
+                <a class="btn btn-sm btn-outline-secondary" href="/jobs">Back</a>
+                <a class="btn btn-sm btn-outline-warning" href="/jobs/edit/@job.JobID">Edit</a>
+                <button class="btn btn-sm btn-outline-danger" @onclick="DeleteJob">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <a class="btn btn-outline-primary" href="/applications/create?jobId=@job.JobID">
+        + Post New Application
+    </a>
+
+    @if (job.JobApplications != null && job.JobApplications.Any())
+    {
+        <h4 class="m-2">Applications</h4>
+        <table class="table table-bordered align-middle mt-3">
+            <thead class="table-light">
+                <tr>
+                    <th class="text-center">Name</th>
+                    <th class="text-center">Email</th>
+                    <th class="text-center">Phone</th>
+                    <th class="text-center">LinkedIn</th>
+                    <th class="text-center">Resume</th>
+                    <th class="text-center">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var app in job.JobApplications)
+                {
+                    <tr>
+                        <td>@app.FullName</td>
+                        <td>@app.Email</td>
+                        <td>@app.PhoneNumber</td>
+                        <td>
+                            @if (!string.IsNullOrWhiteSpace(app.LinkedInUrl))
+                            {
+                                <a href="@app.LinkedInUrl" target="_blank">View</a>
+                            }
+                            else
+                            {
+                                <span>N/A</span>
+                            }
+                        </td>
+                        <td>
+                            @if (!string.IsNullOrWhiteSpace(app.ResumeUrl))
+                            {
+                                <a href="@app.ResumeUrl" target="_blank">Resume</a>
+                            }
+                            else
+                            {
+                                <span>N/A</span>
+                            }
+                        </td>
+                        <td class="d-flex justify-content-center">
+                            <a class="btn btn-sm btn-outline-dark" href="/applications/details/@app.JobApplicationID">
+                                Details
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <p class="text-muted mt-4">No applications submitted yet.</p>
+    }
+}
+
+@code {
+    [Parameter] public int JobId { get; set; }
+    private Job? job;
+    private bool isLoading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        job = await JobService.GetJobByIdAsync(JobId);
+        if (job is not null)
+            job.JobApplications = await JobApplicationService.GetJobApplicationsAsync();
+        isLoading = false;
+    }
+
+    private async Task DeleteJob()
+    {
+        if (await JobService.DeleteJobAsync(JobId))
+        {
+            NavigationManager.NavigateTo("/jobs");
+        }
+    }
+}

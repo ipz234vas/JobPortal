@@ -7,8 +7,6 @@
 @inject IJobService JobService
 @inject NavigationManager NavigationManager
 
-<h3>Available Jobs</h3>
-
 @if (jobListing == null)
 {
     <p><em>Loading...</em></p>
@@ -19,16 +17,16 @@ else if (!jobListing.Jobs.Any())
 }
 else
 {
+    <Paging PagingInfo="jobListing.PagingInfo"
+            CurrentCategory="selectedCategory"
+            OnPageChanged="OnPageChanged" />
+
     <div class="list-group">
         @foreach (var job in jobListing.Jobs)
         {
             <JobItem Job="job" />
         }
     </div>
-
-    <Paging PagingInfo="jobListing.PagingInfo"
-            CurrentCategory="selectedCategory"
-            OnPageChanged="OnPageChanged" />
 }
 
 @code {
