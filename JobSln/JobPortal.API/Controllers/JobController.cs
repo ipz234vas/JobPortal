@@ -1,4 +1,6 @@
-﻿using JobPortal.Data.Constants;
+﻿using JobPortal.API.Models;
+using JobPortal.API.Models.DTOs;
+using JobPortal.Data.Constants;
 using JobPortal.Data.Entities;
 using JobPortal.Data.Repositories;
 using Microsoft.AspNetCore.Authorization;
@@ -25,6 +27,42 @@ namespace JobPortal.API.Controllers
             var jobs = _jobRepository.Query().ToList();
             return Ok(jobs);
         }
+
+        [HttpGet("paged")]
+        public IActionResult GetPaged([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 2, [FromQuery] string? category = null)
+        {
+            var query = _jobRepository.Query();
+
+            if (!string.IsNullOrEmpty(category))
+            {
+                query = query.Where(j => j.Category == category);
+            }
+
+            var totalItems = query.Count();
+
+            var jobs = query
+                .OrderBy(j => j.JobID)
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
+                .ToList();
+
+            var pagingInfo = new PagingInfo
+            {
+                TotalItems = totalItems,
+                ItemsPerPage = pageSize,
+                CurrentPage = pageNumber
+            };
+
+            var result = new JobListingDto
+            {
+                Jobs = jobs,
+                PagingInfo = pagingInfo,
+                CurrentCategory = category
+            };
+
+            return Ok(result);
+        }
+
 
         [HttpGet("{id}")]
         public IActionResult GetById(long id)

@@ -1,0 +1,35 @@
+﻿@using BlazorClient.Models
+@using System.Globalization
+@using JobPortal.Data.Entities
+@inject NavigationManager NavigationManager
+
+@code {
+    [Parameter] public Job Job { get; set; } = default!;
+}
+
+<div class="card mb-4 shadow-sm">
+    <div class="card-body">
+        <h5 class="card-title">@Job.Title</h5>
+        <h6 class="card-subtitle mb-2 text-muted">@Job.Company - @Job.Location</h6>
+
+        <div class="mb-2">
+            <span class="badge bg-primary">@Job.Category</span>
+            <span class="badge bg-secondary">@Job.EmploymentType</span>
+            <span class="badge bg-info text-dark">@Job.ExperienceLevel</span>
+        </div>
+
+        <p class="card-text mt-2">@Job.Description</p>
+    </div>
+
+    <div class="card-footer d-flex justify-content-between flex-wrap align-items-center">
+        <div class="d-flex flex-column">
+            <span class="fw-bold text-dark mt-1">$@Job.Salary</span>
+            <small class="text-muted">Posted: @Job.PostedDate.ToString("d", CultureInfo.InvariantCulture)</small>
+        </div>
+
+        <a class="btn btn-sm btn-outline-primary mt-2 mt-md-0"
+           href="@($"/apply/{Job.JobID}?returnUrl={Uri.EscapeDataString(NavigationManager.Uri)}")">
+            Apply Now
+        </a>
+    </div>
+</div>

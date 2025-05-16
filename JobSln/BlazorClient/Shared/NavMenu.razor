@@ -1,6 +1,7 @@
-﻿@using JobPortal.Data.Entities
+﻿@using BlazorClient.Services
+@using JobPortal.Data.Entities
 @inject NavigationManager NavigationManager
-@inject HttpClient Http
+@inject IJobService JobService
 
 @code {
     private List<string> categories = new();
@@ -11,7 +12,7 @@
     {
         NavigationManager.LocationChanged += OnLocationChanged;
 
-        var jobs = await Http.GetFromJsonAsync<List<Job>>("job") ?? new List<Job>();
+        var jobs = await JobService.GetJobsAsync();
         categories = jobs
                     .Select(job => job.Category)
                     .Distinct()
