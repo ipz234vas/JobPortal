@@ -54,7 +54,7 @@ namespace BlazorClient.Services
             }
         }
 
-        public async Task<Job?> GetJobByIdAsync(int id)
+        public async Task<Job?> GetJobByIdAsync(long id)
         {
             return await _http.GetFromJsonAsync<Job>($"job/{id}");
         }

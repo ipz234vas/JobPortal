@@ -9,5 +9,6 @@ namespace BlazorClient.Services
         Task<List<JobApplication>> GetJobApplicationsAsync();
         Task<JobApplication?> GetJobApplicationByIdAsync(long id);
         Task<bool> UpdateJobApplicationAsync(JobApplication job);
+        Task<List<JobApplication>> GetJobApplicationsWithJobAsync();
     }
 }
