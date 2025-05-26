@@ -10,7 +10,6 @@ namespace JobPortal.API.Controllers
 {
     [ApiController]
     [Authorize]
-    [AllowAnonymous] //temporary
     [Route("api/[controller]")]
     public class JobController : ControllerBase
     {

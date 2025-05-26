@@ -1,4 +1,6 @@
 ﻿@page "/jobs/create"
+@attribute [Authorize(Roles = RoleNames.Admin + "," + RoleNames.Employer)]
+
 @using BlazorClient.Services
 @using JobPortal.Data.Constants
 @using JobPortal.Data.Entities

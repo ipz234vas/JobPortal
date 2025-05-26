@@ -8,7 +8,6 @@ using Microsoft.EntityFrameworkCore;
 namespace JobPortal.API.Controllers
 {
     [ApiController]
-    [AllowAnonymous]
     [Route("api/[controller]")]
     public class JobApplicationController : ControllerBase
     {
@@ -49,7 +48,7 @@ namespace JobPortal.API.Controllers
         }
 
         [HttpPost]
-        [Authorize(Roles = RoleNames.Candidate)]
+        [Authorize(Roles = RoleNames.Admin + "," + RoleNames.Candidate)]
         public IActionResult Create([FromBody] JobApplication application)
         {
             if (!ModelState.IsValid)

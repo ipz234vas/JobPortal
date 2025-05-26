@@ -1,4 +1,6 @@
 ﻿@page "/applications/details/{ApplicationId:long}"
+@attribute [Authorize(Roles = RoleNames.Admin)]
+
 @using BlazorClient.Services
 @using JobPortal.Data.Entities
 @inject IJobApplicationService JobApplicationService

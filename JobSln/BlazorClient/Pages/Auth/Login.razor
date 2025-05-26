@@ -1,0 +1,69 @@
+﻿@page "/login"
+@using BlazorClient.Models
+@using BlazorClient.Services.Auth
+@using Microsoft.AspNetCore.Components.Authorization
+@inject IAuthService AuthService
+@inject AuthenticationStateProvider AuthStateProvider
+@inject NavigationManager NavigationManager
+
+<h3 class="text-center mt-5 mb-4">Log in to Your Account</h3>
+
+@if (!string.IsNullOrEmpty(ErrorMessage))
+{
+    <div class="alert alert-danger" role="alert">@ErrorMessage</div>
+}
+
+<EditForm Model="@loginRequest" OnValidSubmit="HandleLogin" class="w-50 mx-auto needs-validation">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div class="mb-3">
+        <label for="email" class="form-label">Email Address <span class="text-danger">*</span></label>
+        <InputText id="email" class="form-control" @bind-Value="loginRequest.Email" type="email" />
+        <ValidationMessage For="@(() => loginRequest.Email)" />
+    </div>
+
+    <div class="mb-3">
+        <label for="password" class="form-label">Password <span class="text-danger">*</span></label>
+        <InputText id="password" class="form-control" @bind-Value="loginRequest.Password" type="password" />
+        <ValidationMessage For="@(() => loginRequest.Password)" />
+    </div>
+
+    <div class="text-center">
+        <button type="submit" class="btn btn-primary px-5">Login</button>
+    </div>
+
+    <div class="col-12 text-center mt-2">
+        <NavLink href="/register" class="text-muted">Don't have an account? Register here</NavLink>
+    </div>
+</EditForm>
+
+@code {
+    private LoginRequest loginRequest = new();
+    private string? ErrorMessage;
+
+    private async Task HandleLogin()
+    {
+        ErrorMessage = null;
+
+        try
+        {
+            var token = await AuthService.LoginAsync(loginRequest);
+
+            if (!string.IsNullOrWhiteSpace(token))
+            {
+                if (AuthStateProvider is JwtAuthenticationStateProvider jwtProvider)
+                    await jwtProvider.MarkUserAsAuthenticated(token);
+                NavigationManager.NavigateTo("/");
+            }
+            else
+            {
+                ErrorMessage = "Invalid email or password.";
+            }
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = $"An error occurred: {ex.Message}";
+        }
+    }
+}

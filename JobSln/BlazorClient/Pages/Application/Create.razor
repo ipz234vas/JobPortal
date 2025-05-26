@@ -1,8 +1,6 @@
 ﻿@page "/applications/create/{JobId:long}"
-@using BlazorClient.Services
-@using JobPortal.Data.Entities
-@using System.ComponentModel.DataAnnotations
-@using Microsoft.AspNetCore.WebUtilities
+@attribute [Authorize(Roles = RoleNames.Admin + "," + RoleNames.Candidate)]
+
 @inject IJobApplicationService JobApplicationService
 @inject IJobService JobService
 @inject NavigationManager NavigationManager

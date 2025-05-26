@@ -1,4 +1,6 @@
 ﻿@page "/jobs/edit/{JobId:int}"
+@attribute [Authorize(Roles = RoleNames.Admin)]
+
 @using BlazorClient.Services
 @using JobPortal.Data.Constants
 @using JobPortal.Data.Entities

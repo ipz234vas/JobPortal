@@ -1,4 +1,6 @@
 ﻿@page "/applications/edit/{ApplicationId:long}"
+@attribute [Authorize(Roles = RoleNames.Admin)]
+
 @using BlazorClient.Services
 @using JobPortal.Data.Entities
 @using Microsoft.AspNetCore.WebUtilities

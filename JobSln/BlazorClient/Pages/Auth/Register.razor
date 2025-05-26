@@ -1,0 +1,87 @@
+﻿@page "/register"
+@using BlazorClient.Models
+@using BlazorClient.Services.Auth
+@using JobPortal.Data.Constants
+@inject IAuthService AuthService
+@inject NavigationManager NavigationManager
+
+<div class="mt-5 mb-5">
+    <h1 class="text-center mb-4">Create Your Account</h1>
+
+    <EditForm Model="@registerModel" OnValidSubmit="@HandleRegister" class="row g-3" id="registerForm">
+        <DataAnnotationsValidator />
+        <ValidationSummary class="text-danger mb-3" />
+
+        <div class="col-md-6">
+            <label for="firstName" class="form-label">First Name <span class="text-danger">*</span></label>
+            <InputText id="firstName" @bind-Value="registerModel.FirstName" class="form-control" />
+            <ValidationMessage For="@(() => registerModel.FirstName)" class="text-danger small" />
+        </div>
+
+        <div class="col-md-6">
+            <label for="lastName" class="form-label">Last Name <span class="text-danger">*</span></label>
+            <InputText id="lastName" @bind-Value="registerModel.LastName" class="form-control" />
+            <ValidationMessage For="@(() => registerModel.LastName)" class="text-danger small" />
+        </div>
+
+        <div class="col-md-12">
+            <label for="email" class="form-label">Email Address <span class="text-danger">*</span></label>
+            <InputText id="email" @bind-Value="registerModel.Email" type="email" class="form-control" />
+            <ValidationMessage For="@(() => registerModel.Email)" class="text-danger small" />
+        </div>
+
+        <div class="col-md-6">
+            <label for="password" class="form-label">Password <span class="text-danger">*</span></label>
+            <InputText id="password" @bind-Value="registerModel.Password" type="password" class="form-control" />
+            <ValidationMessage For="@(() => registerModel.Password)" class="text-danger small" />
+        </div>
+
+        <div class="col-md-6">
+            <label for="confirmPassword" class="form-label">Confirm Password <span class="text-danger">*</span></label>
+            <InputText id="confirmPassword" @bind-Value="confirmPassword" type="password" class="form-control" />
+            @if (!string.IsNullOrEmpty(passwordMismatchError))
+            {
+                <div class="text-danger small">@passwordMismatchError</div>
+            }
+        </div>
+
+        <div class="col-md-12">
+            <label for="role" class="form-label">Register As <span class="text-danger">*</span></label>
+            <InputSelect id="role" @bind-Value="registerModel.Role" class="form-select">
+                <option value="">-- Select role --</option>
+                @foreach (var role in AvailableRoles)
+                {
+                    <option value="@role">@role</option>
+                }
+            </InputSelect>
+            <ValidationMessage For="@(() => registerModel.Role)" class="text-danger small" />
+        </div>
+
+        <div class="col-12 mt-4 d-flex justify-content-center align-items-center gap-3">
+            <NavLink href="/login" class="text-muted">Login</NavLink>
+            <button type="submit" class="btn btn-primary px-5">Register</button>
+        </div>
+    </EditForm>
+</div>
+
+@code {
+    private RegisterRequest registerModel = new();
+    private string confirmPassword = string.Empty;
+    private string passwordMismatchError = string.Empty;
+
+    private List<string> AvailableRoles = RoleNames.Available;
+
+    private async Task HandleRegister()
+    {
+        passwordMismatchError = string.Empty;
+
+        if (registerModel.Password != confirmPassword)
+        {
+            passwordMismatchError = "Passwords do not match.";
+            return;
+        }
+
+        var result = await AuthService.RegisterAsync(registerModel);
+        NavigationManager.NavigateTo("/login");
+    }
+}
