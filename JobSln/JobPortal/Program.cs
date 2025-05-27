@@ -1,8 +1,10 @@
 using JobPortal.Data.Contexts;
 using JobPortal.Data.Entities;
+using JobPortal.Data.Factory;
 using JobPortal.Data.Repositories;
 using JobPortal.Data.Seeding;
 using JobPortal.Data.Services;
+using JobPortal.Hubs;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -17,7 +19,9 @@ builder.Services.AddDbContext<PortalDbContext>(opts =>
 });
 
 builder.Services.AddDbContext<AppIdentityDbContext>(opt =>
-    opt.UseSqlServer(builder.Configuration["ConnectionStrings:IdentityConnection"]));
+    opt.UseSqlServer(
+        builder.Configuration["ConnectionStrings:IdentityConnection"]
+    ));
 
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
     .AddEntityFrameworkStores<AppIdentityDbContext>()
@@ -46,6 +50,9 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         options.LoginPath = "/Account/Login";
     });
 
+builder.Services.AddScoped<IUserClaimsPrincipalFactory<ApplicationUser>, CustomClaimsPrincipalFactory>();
+builder.Services.AddSignalR();
+
 var app = builder.Build();
 
 app.UseStaticFiles();
@@ -56,6 +63,7 @@ app.UseAuthorization();
 
 app.MapDefaultControllerRoute();
 app.MapRazorPages();
+app.MapHub<JobHub>("/jobhub");
 
 SeedData.EnsurePopulated(app);
 
