@@ -63,7 +63,7 @@ app.UseAuthorization();
 
 app.MapDefaultControllerRoute();
 app.MapRazorPages();
-app.MapHub<PortalHub>("/portalhub");
+app.MapHub<JobHub>("/jobhub");
 
 SeedData.EnsurePopulated(app);
 

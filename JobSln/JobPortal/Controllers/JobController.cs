@@ -1,8 +1,10 @@
 ﻿using JobPortal.Data.Constants;
 using JobPortal.Data.Entities;
 using JobPortal.Data.Repositories;
+using JobPortal.Hubs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 
 namespace JobPortal.Controllers
@@ -11,10 +13,12 @@ namespace JobPortal.Controllers
     public class JobController : Controller
     {
         private readonly IRepository<Job> _jobRepository;
+        private readonly IHubContext<JobHub, IJobClient> _hubContext;
 
-        public JobController(IRepository<Job> jobRepository)
+        public JobController(IRepository<Job> jobRepository, IHubContext<JobHub, IJobClient> hubContext)
         {
             _jobRepository = jobRepository;
+            _hubContext = hubContext;
         }
 
         [Authorize(Roles = RoleNames.Admin)]
@@ -55,6 +59,7 @@ namespace JobPortal.Controllers
             job.PostedDate = DateTime.Now;
             _jobRepository.Add(job);
             _jobRepository.SaveChages();
+            _hubContext.Clients.Group(job.Category).ReceiveNewJob(job);
 
             return RedirectToAction(nameof(Details), new { id = job.JobID });
         }

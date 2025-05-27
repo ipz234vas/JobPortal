@@ -2,6 +2,34 @@
 
 <div class="container my-4">
 
+    @{
+        var isCandidate = User.Identity.IsAuthenticated && User.IsInRole("Candidate");
+        var currentCategory = Model.CurrentCategory;
+        var userCategory = User.Claims.FirstOrDefault(c => c.Type == "Category")?.Value;
+        var isSubscribed = string.Equals(currentCategory, userCategory, StringComparison.OrdinalIgnoreCase);
+    }
+
+    @if (currentCategory is not null && isCandidate)
+    {
+        if (isSubscribed)
+        {
+            <button class="btn btn-outline-success mb-3" disabled>
+                Subscribed to this category
+            </button>
+        }
+        else
+        {
+            <form asp-controller="Home" asp-action="SubscribeToCategory" method="post" class="mb-3">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="category" value="@currentCategory" />
+                <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+                <button type="submit" class="btn btn-outline-primary">
+                    Subscribe to this category
+                </button>
+            </form>
+        }
+    }
+
     @if (Model.PagingInfo.TotalPages > 1)
     {
         @await Html.PartialAsync("_Paging", Model)
