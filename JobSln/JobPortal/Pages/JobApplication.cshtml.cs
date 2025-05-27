@@ -1,11 +1,14 @@
-using JobPortal.Models;
-using JobPortal.Models.Repositories;
+using JobPortal.Data.Constants;
+using JobPortal.Data.Entities;
+using JobPortal.Data.Repositories;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using System.Text.Json;
 
 namespace JobPortal.Pages
 {
+    [Authorize(Roles = RoleNames.Candidate)]
     public class JobApplicationModel : PageModel
     {
         private const string SessionKey = "JobApplications";

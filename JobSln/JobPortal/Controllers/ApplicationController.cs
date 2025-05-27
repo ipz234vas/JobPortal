@@ -1,10 +1,13 @@
-﻿using JobPortal.Models;
-using JobPortal.Models.Repositories;
+﻿using JobPortal.Data.Constants;
+using JobPortal.Data.Entities;
+using JobPortal.Data.Repositories;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace JobPortal.Controllers
 {
+    [Authorize(Roles = RoleNames.Admin)]
     public class ApplicationController : Controller
     {
         private readonly IRepository<JobApplication> _jobApplicationRepository;

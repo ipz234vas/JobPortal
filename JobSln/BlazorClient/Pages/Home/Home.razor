@@ -1,0 +1,89 @@
+﻿@page "/"
+@attribute [Authorize]
+
+@layout SidebarLayout
+
+@using BlazorClient.Models
+@using BlazorClient.Services
+@using BlazorClient.Shared
+@inject IJobService JobService
+@inject NavigationManager NavigationManager
+
+@if (jobListing == null)
+{
+    <p><em>Loading...</em></p>
+}
+else if (!jobListing.Jobs.Any())
+{
+    <p>No jobs found.</p>
+}
+else
+{
+    <Paging PagingInfo="jobListing.PagingInfo"
+            CurrentCategory="selectedCategory"
+            OnPageChanged="OnPageChanged" />
+
+    <div class="list-group">
+        @foreach (var job in jobListing.Jobs)
+        {
+            <JobItem Job="job" />
+        }
+    </div>
+}
+
+@code {
+    private JobListingDto? jobListing;
+    private string? selectedCategory;
+    private int currentPage = 1;
+    private bool isInitialized = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        NavigationManager.LocationChanged += OnLocationChanged;
+
+        await LoadDataFromQuery();
+        isInitialized = true;
+    }
+
+    private async void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
+    {
+        if (isInitialized)
+        {
+            await LoadDataFromQuery();
+            StateHasChanged();
+        }
+    }
+
+    private async Task LoadDataFromQuery()
+    {
+        var uri = new Uri(NavigationManager.Uri);
+        var query = Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(uri.Query);
+
+        selectedCategory = query.TryGetValue("category", out var cat) ? cat.ToString() : null;
+        currentPage = query.TryGetValue("pageNumber", out var pageStr) && int.TryParse(pageStr, out var page) && page > 0
+            ? page
+            : 1;
+
+        jobListing = await JobService.GetPagedJobsAsync(currentPage, 2, selectedCategory);
+    }
+
+    private void OnPageChanged(int pageNumber)
+    {
+        var url = "/";
+        var parameters = new List<string> { $"pageNumber={pageNumber}" };
+
+        if (!string.IsNullOrWhiteSpace(selectedCategory))
+        {
+            parameters.Add($"category={Uri.EscapeDataString(selectedCategory)}");
+        }
+
+        url += "?" + string.Join("&", parameters);
+
+        NavigationManager.NavigateTo(url);
+    }
+
+    public void Dispose()
+    {
+        NavigationManager.LocationChanged -= OnLocationChanged;
+    }
+}

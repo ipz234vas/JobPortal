@@ -1,10 +1,13 @@
-﻿using JobPortal.Models;
-using JobPortal.Models.Repositories;
+﻿using JobPortal.Data.Constants;
+using JobPortal.Data.Entities;
+using JobPortal.Data.Repositories;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace JobPortal.Controllers
 {
+    [Authorize]
     public class JobController : Controller
     {
         private readonly IRepository<Job> _jobRepository;
@@ -14,6 +17,7 @@ namespace JobPortal.Controllers
             _jobRepository = jobRepository;
         }
 
+        [Authorize(Roles = RoleNames.Admin)]
         public IActionResult Index()
         {
             var jobs = _jobRepository.Query().ToList();
@@ -34,13 +38,14 @@ namespace JobPortal.Controllers
             return View(job);
         }
 
-
+        [Authorize(Roles = RoleNames.Admin + "," + RoleNames.Employer)]
         public IActionResult Create()
         {
             return View();
         }
 
         [HttpPost]
+        [Authorize(Roles = RoleNames.Admin + "," + RoleNames.Employer)]
         [ValidateAntiForgeryToken]
         public IActionResult Create(Job job)
         {
@@ -51,9 +56,9 @@ namespace JobPortal.Controllers
             _jobRepository.Add(job);
             _jobRepository.SaveChages();
 
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction(nameof(Details), new { id = job.JobID });
         }
-
+        [Authorize(Roles = RoleNames.Admin)]
         public IActionResult Edit(long id)
         {
             var job = _jobRepository.GetById(id);
@@ -64,6 +69,7 @@ namespace JobPortal.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = RoleNames.Admin)]
         [ValidateAntiForgeryToken]
         public IActionResult Edit(long id, Job job)
         {
@@ -80,6 +86,7 @@ namespace JobPortal.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = RoleNames.Admin)]
         [ValidateAntiForgeryToken]
         public IActionResult Delete(long id)
         {

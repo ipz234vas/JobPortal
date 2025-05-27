@@ -1,0 +1,99 @@
+﻿@page "/applications/edit/{ApplicationId:long}"
+@attribute [Authorize(Roles = RoleNames.Admin)]
+
+@using BlazorClient.Services
+@using JobPortal.Data.Entities
+@using Microsoft.AspNetCore.WebUtilities
+@inject IJobApplicationService JobApplicationService
+@inject IJobService JobService
+@inject NavigationManager NavigationManager
+
+<h2 class="text-center mt-5 mb-4">Edit Application for @JobTitle</h2>
+
+<EditForm Model="@jobApplication" OnValidSubmit="HandleValidSubmit" class="needs-validation mb-5">
+    <DataAnnotationsValidator />
+    <ValidationSummary class="text-danger mb-3" />
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label class="form-label">Full Name <span class="text-danger">*</span></label>
+            <InputText class="form-control" @bind-Value="jobApplication.FullName" />
+            <ValidationMessage For="@(() => jobApplication.FullName)" class="text-danger small" />
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label">Phone Number <span class="text-danger">*</span></label>
+            <InputText class="form-control" @bind-Value="jobApplication.PhoneNumber" />
+            <ValidationMessage For="@(() => jobApplication.PhoneNumber)" class="text-danger small" />
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label">Email Address <span class="text-danger">*</span></label>
+            <InputText class="form-control" @bind-Value="jobApplication.Email" type="email" />
+            <ValidationMessage For="@(() => jobApplication.Email)" class="text-danger small" />
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label">LinkedIn Profile</label>
+            <InputText class="form-control" @bind-Value="jobApplication.LinkedInUrl" />
+            <ValidationMessage For="@(() => jobApplication.LinkedInUrl)" class="text-danger small" />
+        </div>
+
+        <div class="col-md-12">
+            <label class="form-label">Resume Link</label>
+            <InputText class="form-control" @bind-Value="jobApplication.ResumeUrl" />
+            <ValidationMessage For="@(() => jobApplication.ResumeUrl)" class="text-danger small" />
+        </div>
+
+        <div class="col-md-12">
+            <label class="form-label">Cover Letter</label>
+            <InputTextArea class="form-control" Rows="4" @bind-Value="jobApplication.CoverLetter" />
+            <ValidationMessage For="@(() => jobApplication.CoverLetter)" class="text-danger small" />
+        </div>
+
+        <div class="col-md-12">
+            <label class="form-label">Work Experience</label>
+            <InputTextArea class="form-control" Rows="4" @bind-Value="jobApplication.Experience" />
+            <ValidationMessage For="@(() => jobApplication.Experience)" class="text-danger small" />
+        </div>
+
+        <div class="col-md-12">
+            <label class="form-label">Key Skills</label>
+            <InputTextArea class="form-control" Rows="3" @bind-Value="jobApplication.Skills" />
+            <ValidationMessage For="@(() => jobApplication.Skills)" class="text-danger small" />
+        </div>
+
+        <div class="col-12 text-center mt-4">
+            <button type="submit" class="btn btn-primary px-5">Save Changes</button>
+        </div>
+    </div>
+</EditForm>
+
+@code {
+    [Parameter] public long ApplicationId { get; set; }
+    private JobApplication jobApplication = new();
+    private string JobTitle = "";
+    private string? returnUrl;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var uri = NavigationManager.ToAbsoluteUri(NavigationManager.Uri);
+        if (QueryHelpers.ParseQuery(uri.Query).TryGetValue("returnUrl", out var param))
+        {
+            returnUrl = param;
+        }
+
+        jobApplication = await JobApplicationService.GetJobApplicationByIdAsync(ApplicationId)
+            ?? new JobApplication();
+
+        JobTitle = (await JobService.GetJobByIdAsync(jobApplication.JobID))?.Title ?? "Job";
+    }
+
+    private async Task HandleValidSubmit()
+    {
+        var result = await JobApplicationService.UpdateJobApplicationAsync(jobApplication);
+        if (result)
+        {
+            NavigationManager.NavigateTo(returnUrl ?? "/applications");
+        }
+    }
+}

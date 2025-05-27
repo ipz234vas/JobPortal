@@ -1,0 +1,75 @@
+﻿@using BlazorClient.Services
+@using JobPortal.Data.Entities
+@inject NavigationManager NavigationManager
+@inject IJobService JobService
+
+@code {
+    private List<string> categories = new();
+    private string? selectedCategory;
+    private bool isInitialized = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        NavigationManager.LocationChanged += OnLocationChanged;
+
+        var jobs = await JobService.GetJobsAsync();
+        categories = jobs
+                    .Select(job => job.Category)
+                    .Distinct()
+                    .ToList();
+
+        isInitialized = true;
+
+        UpdateCategoryFromUri();
+    }
+
+    private void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
+    {
+        if (isInitialized)
+        {
+            UpdateCategoryFromUri();
+            StateHasChanged();
+        }
+    }
+
+    private void UpdateCategoryFromUri()
+    {
+        var uri = new Uri(NavigationManager.Uri);
+        var query = Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(uri.Query);
+
+        if (query.TryGetValue("category", out var cat))
+        {
+            selectedCategory = cat;
+        }
+        else
+        {
+            selectedCategory = null;
+        }
+    }
+
+    private string BuildCategoryLink(string? category)
+    {
+        var url = "/?pageNumber=1";
+        if (!string.IsNullOrEmpty(category) && category != selectedCategory)
+        {
+            url += $"&category={Uri.EscapeDataString(category)}";
+        }
+        return url;
+    }
+
+    public void Dispose()
+    {
+        NavigationManager.LocationChanged -= OnLocationChanged;
+    }
+}
+
+<div class="d-grid gap-2">
+    @foreach (var category in categories)
+    {
+        var isSelected = category == selectedCategory;
+        <a class="btn @(category == selectedCategory ? "btn-primary" : "btn-outline-secondary")"
+           href="@BuildCategoryLink(category)">
+            @category
+        </a>
+    }
+</div>

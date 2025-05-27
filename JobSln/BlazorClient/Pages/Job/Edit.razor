@@ -1,0 +1,117 @@
+﻿@page "/jobs/edit/{JobId:int}"
+@attribute [Authorize(Roles = RoleNames.Admin)]
+
+@using BlazorClient.Services
+@using JobPortal.Data.Constants
+@using JobPortal.Data.Entities
+@inject IJobService JobService
+@inject NavigationManager NavigationManager
+
+<h4 class="mb-4">Edit Job</h4>
+
+@if (isLoading)
+{
+    <p><em>Loading...</em></p>
+}
+else if (job == null)
+{
+    <div class="alert alert-danger">Job not found.</div>
+}
+else
+{
+    <EditForm Model="@job" OnValidSubmit="HandleValidSubmit" class="needs-validation mb-5">
+        <DataAnnotationsValidator />
+        <ValidationSummary class="text-danger mb-3" />
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label">Title</label>
+                <InputText class="form-control" @bind-Value="job.Title" />
+                <ValidationMessage For="@(() => job.Title)" class="text-danger small" />
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">Company</label>
+                <InputText class="form-control" @bind-Value="job.Company" />
+                <ValidationMessage For="@(() => job.Company)" class="text-danger small" />
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">Location</label>
+                <InputText class="form-control" @bind-Value="job.Location" />
+                <ValidationMessage For="@(() => job.Location)" class="text-danger small" />
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">Salary ($)</label>
+                <InputNumber class="form-control" @bind-Value="job.Salary" />
+                <ValidationMessage For="@(() => job.Salary)" class="text-danger small" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Employment Type</label>
+                <InputSelect class="form-select" @bind-Value="job.EmploymentType">
+                    <option value="">-- Select --</option>
+                    @foreach (var type in EmploymentTypes.All)
+                    {
+                        <option value="@type">@type</option>
+                    }
+                </InputSelect>
+                <ValidationMessage For="@(() => job.EmploymentType)" class="text-danger small" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Experience Level</label>
+                <InputSelect class="form-select" @bind-Value="job.ExperienceLevel">
+                    <option value="">-- Select --</option>
+                    @foreach (var level in ExperienceLevels.All)
+                    {
+                        <option value="@level">@level</option>
+                    }
+                </InputSelect>
+                <ValidationMessage For="@(() => job.ExperienceLevel)" class="text-danger small" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Category</label>
+                <InputText class="form-control" @bind-Value="job.Category" />
+                <ValidationMessage For="@(() => job.Category)" class="text-danger small" />
+            </div>
+
+            <div class="col-12">
+                <label class="form-label">Description</label>
+                <InputTextArea class="form-control" @bind-Value="job.Description" Rows="4" />
+                <ValidationMessage For="@(() => job.Description)" class="text-danger small" />
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mt-4">
+            <a class="btn btn-outline-secondary" href="/jobs">Back</a>
+            <button type="submit" class="btn btn-primary">Update</button>
+        </div>
+    </EditForm>
+}
+
+@code {
+    [Parameter]
+    public int JobId { get; set; }
+
+    private Job? job;
+    private bool isLoading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        job = await JobService.GetJobByIdAsync(JobId);
+        isLoading = false;
+    }
+
+    private async Task HandleValidSubmit()
+    {
+        var result = await JobService.UpdateJobAsync(job!);
+
+        if (result)
+        {
+            NavigationManager.NavigateTo("/jobs");
+        }
+    }
+}

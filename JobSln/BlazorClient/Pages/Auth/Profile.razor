@@ -1,0 +1,111 @@
+﻿@page "/profile"
+@attribute [Authorize]
+
+@inject HttpClient Http
+@using System.Net.Http.Json
+
+<h3>Edit Profile</h3>
+
+@if (isLoading)
+{
+    <p>Loading...</p>
+}
+else if (errorMessage != null)
+{
+    <div class="alert alert-danger">@errorMessage</div>
+}
+else
+{
+    @if (!string.IsNullOrEmpty(successMessage))
+    {
+        <div class="alert alert-success">@successMessage</div>
+    }
+
+    <EditForm class="pb-5" Model="profile" OnValidSubmit="HandleValidSubmit">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <div class="mb-3">
+            <label class="form-label">First Name</label>
+            <InputText class="form-control" @bind-Value="profile.FirstName" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Last Name</label>
+            <InputText class="form-control" @bind-Value="profile.LastName" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Email</label>
+            <InputText class="form-control" @bind-Value="profile.Email" readonly />
+        </div>
+
+        <hr />
+        <h5>Change Password (optional)</h5>
+
+        <div class="mb-3">
+            <label class="form-label">Current Password</label>
+            <InputText class="form-control" @bind-Value="profile.CurrentPassword" type="password" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">New Password</label>
+            <InputText class="form-control" @bind-Value="profile.NewPassword" type="password" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Confirm Password</label>
+            <InputText class="form-control" @bind-Value="profile.ConfirmPassword" type="password" />
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+    </EditForm>
+}
+
+@code {
+    private ProfileDto profile = new();
+    private string? successMessage;
+    private string? errorMessage;
+    private bool isLoading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            profile = await Http.GetFromJsonAsync<ProfileDto>("account/profile") ?? new();
+        }
+        catch (HttpRequestException ex)
+        {
+            errorMessage = "Unable to load profile.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private async Task HandleValidSubmit()
+    {
+        errorMessage = null;
+        successMessage = null;
+
+        if (!string.IsNullOrWhiteSpace(profile.NewPassword) &&
+            profile.NewPassword != profile.ConfirmPassword)
+        {
+            errorMessage = "New password and confirm password do not match.";
+            return;
+        }
+
+        var response = await Http.PutAsJsonAsync("account/profile", profile);
+        if (response.IsSuccessStatusCode)
+        {
+            successMessage = "Profile updated successfully.";
+            profile.CurrentPassword = profile.NewPassword = profile.ConfirmPassword = null;
+        }
+        else
+        {
+            var errorContent = await response.Content.ReadAsStringAsync();
+            errorMessage = $"Error: {errorContent}";
+        }
+    }
+}

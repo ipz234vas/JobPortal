@@ -1,0 +1,117 @@
+﻿@page "/applications"
+@attribute [Authorize(Roles = RoleNames.Admin)]
+
+@using BlazorClient.Services
+@using JobPortal.Data.Entities
+@inject IJobApplicationService ApplicationService
+@inject NavigationManager NavigationManager
+
+<h2 class="mb-4">Job Applications</h2>
+
+@if (isLoading)
+{
+    <p><em>Loading...</em></p>
+}
+else if (applications == null || !applications.Any())
+{
+    <div class="alert alert-warning">No applications found.</div>
+}
+else
+{
+    <!-- DESKTOP -->
+    <div class="table-responsive d-none d-md-block">
+        <table class="table table-hover align-middle border rounded shadow-sm overflow-hidden">
+            <thead class="table-primary">
+                <tr>
+                    <th class="fw-bold text-center">Full Name</th>
+                    <th class="fw-bold text-center">Email</th>
+                    <th class="fw-bold text-center">Phone</th>
+                    <th class="fw-bold text-center">Job</th>
+                    <th class="fw-bold text-center" style="width: 220px;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var app in applications)
+                {
+                    <tr>
+                        <td class="fw-semibold">@app.FullName</td>
+                        <td>@app.Email</td>
+                        <td>@app.PhoneNumber</td>
+                        <td>
+                            <a href="/jobs/details/@app.Job?.JobID">
+                                @app.Job?.Title
+                            </a>
+                        </td>
+                        <td>
+                            <div class="d-flex justify-content-center gap-2">
+                                <a class="btn btn-sm btn-outline-dark" href="/applications/details/@app.JobApplicationID">
+                                    <i class="bi bi-info-circle"></i>
+                                </a>
+                                <a class="btn btn-sm btn-outline-warning" href="/applications/edit/@app.JobApplicationID">
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+                                <button class="btn btn-sm btn-outline-danger" @onclick="@(() => DeleteApplication(app.JobApplicationID))">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- MOBILE -->
+    <div class="d-block d-md-none">
+        @foreach (var app in applications)
+        {
+            <div class="card mb-3 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">@app.FullName</h5>
+                    <h6 class="card-subtitle mb-2 text-muted">@app.Email</h6>
+
+                    <p class="card-text mb-1"><strong>Phone:</strong> @app.PhoneNumber</p>
+                    <p class="card-text">
+                        <strong>Job:</strong>
+                        <a href="/jobs/details/@app.Job?.JobID">
+                            @app.Job?.Title
+                        </a>
+                    </p>
+                </div>
+                <div class="card-footer d-flex gap-2">
+                    <a class="btn btn-sm btn-outline-dark w-100" href="/applications/details/@app.JobApplicationID">Details</a>
+                    <a class="btn btn-sm btn-outline-warning w-100" href="/applications/edit/@app.JobApplicationID">Edit</a>
+                    <button class="btn btn-sm btn-outline-danger w-100" @onclick="@(() => DeleteApplication(app.JobApplicationID))">Delete</button>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@code {
+    private List<JobApplication>? applications;
+    private bool isLoading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        applications = await ApplicationService.GetJobApplicationsWithJobAsync();
+        isLoading = false;
+    }
+
+    private async Task DeleteApplication(long? id)
+    {
+        if (id == null)
+            return;
+        var confirmed = await JS.InvokeAsync<bool>("confirm", "Are you sure you want to delete this application?");
+        if (!confirmed) return;
+
+        var success = await ApplicationService.DeleteJobApplicationAsync(id.Value);
+        if (success)
+        {
+            applications = applications!.Where(a => a.JobApplicationID != id).ToList();
+        }
+    }
+
+    [Inject]
+    private IJSRuntime JS { get; set; } = default!;
+}
